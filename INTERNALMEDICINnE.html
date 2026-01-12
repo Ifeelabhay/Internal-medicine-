@@ -1,0 +1,3872 @@
+Here is the **Internal Medicine** data wrapped in the **Medical Biology** design you requested.
+
+I have combined the **robust data handling** (using the hidden text area so the code doesn't break) with the **exact styling and logic** (Green/Gold theme, Timer, Explanations) of the format you provided.
+
+### How to use:
+1.  Copy the code block below.
+2.  Save it as `Internal_Medicine_Quiz.html`.
+3.  Open in your browser.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internal Medicine Review</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Medical Academia Palette */
+            --bg-color: #F4F1EA;       
+            --card-bg: #FFFFFF;        
+            --primary: #1A3C34;        /* Hunter Green */
+            --accent: #C5A059;         /* Gold */
+            --text-main: #2C2C2C;      
+            --success: #2E5C48;        
+            --error: #8B2E2E;
+            --timer-safe: #2E7D32;     /* Green */
+            --timer-warn: #D32F2F;     /* Red */
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(26, 60, 52, 0.15);
+            width: 100%;
+            max-width: 800px;
+            border-top: 6px solid var(--primary);
+        }
+
+        /* Header */
+        .header { text-align: center; margin-bottom: 25px; border-bottom: 2px solid #f0f0f0; padding-bottom: 15px; }
+        h1 { font-family: 'Playfair Display', serif; color: var(--primary); margin: 0 0 5px 0; font-size: 2rem; }
+        .sub-header { font-size: 1rem; color: var(--accent); font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Meta Bar */
+        .meta-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .score-box { font-weight: bold; color: var(--text-main); font-size: 1.1rem; }
+        
+        /* Timer */
+        .timer-box {
+            font-family: 'Lato', sans-serif; font-weight: bold; font-size: 1.4rem;
+            padding: 8px 20px; border-radius: 4px; background: #f9f9f9;
+            border: 1px solid #ddd; min-width: 80px; text-align: center;
+            transition: all 0.3s ease;
+        }
+        .timer-safe { color: var(--timer-safe); border-color: var(--timer-safe); }
+        .timer-danger { color: var(--timer-warn); border-color: var(--timer-warn); background-color: #fff0f0; animation: pulse 1s infinite; }
+
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        /* Question */
+        .question-text { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 1.5rem; color: var(--text-main); line-height: 1.4; }
+        .options-grid { display: grid; gap: 12px; }
+        
+        /* Options */
+        .option-btn {
+            padding: 16px; border: 1px solid #e0e0e0; background: #fff;
+            cursor: pointer; text-align: left; font-size: 1rem;
+            font-family: 'Lato', sans-serif; color: var(--text-main);
+            border-radius: 4px; transition: all 0.2s;
+        }
+        .option-btn:hover:not(:disabled) { border-color: var(--accent); background: #FFFEFA; transform: translateX(5px); }
+        .option-btn:disabled { cursor: default; }
+        
+        .option-btn.correct { background-color: #E8F5E9 !important; border-color: var(--success) !important; color: var(--success); font-weight: bold; }
+        .option-btn.wrong { background-color: #FBE9E7 !important; border-color: var(--error) !important; color: var(--error); opacity: 0.8; }
+
+        /* Explanation */
+        .explanation { margin-top: 25px; padding: 20px; background: #f1f8f6; border-left: 5px solid var(--primary); border-radius: 4px; display: none; }
+        .exp-title { display: block; font-weight: bold; color: var(--primary); margin-bottom: 5px; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; }
+        
+        /* Nav */
+        .nav-bar { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; }
+        .nav-btn { padding: 10px 24px; background: white; color: var(--primary); border: 1px solid var(--primary); font-weight: bold; cursor: pointer; text-transform: uppercase; font-size: 0.8rem; border-radius: 4px; transition: 0.2s; }
+        .nav-btn:hover:not(:disabled) { background: var(--primary); color: white; }
+        .nav-btn:disabled { border-color: #ccc; color: #ccc; cursor: not-allowed; }
+        
+        .jump-box { display: flex; align-items: center; gap: 8px; }
+        .jump-input { width: 60px; padding: 8px; text-align: center; border: 1px solid #ccc; border-radius: 4px; }
+
+        /* Hidden Data */
+        #raw-data { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Internal Medicine Review</h1>
+        <div class="sub-header">500 Questions • Comprehensive Exam</div>
+    </div>
+
+    <div class="meta-bar">
+        <div class="score-box">
+            Score: <span id="scoreVal">0</span> | Q: <span id="qNum">1</span>/<span id="totalQ">0</span>
+        </div>
+        <div class="timer-box timer-safe" id="timerDisplay">00:00</div>
+    </div>
+
+    <div class="question-text" id="question">Loading Questions...</div>
+    <div class="options-grid" id="options"></div>
+    
+    <div class="explanation" id="explanation">
+        <span class="exp-title">Result</span>
+        <span id="expText"></span>
+    </div>
+
+    <div class="nav-bar">
+        <button class="nav-btn" id="prevBtn" onclick="prevQuestion()">Previous</button>
+        <div class="jump-box">
+            <input type="number" id="jumpInput" class="jump-input" placeholder="#">
+            <button class="nav-btn" onclick="jumpToQ()" style="padding: 8px 15px;">Go</button>
+        </div>
+        <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">Next</button>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- RAW DATA STORAGE (SAFE FROM SYNTAX ERRORS) -->
+<!-- ========================================== -->
+<textarea id="raw-data">
+**1.** A 45-year-old man presents with burning epigastric pain that worsens 30 minutes after eating. Physical examination reveals mild epigastric tenderness. Endoscopy shows inflamed gastric mucosa. Which symptom most likely suggested gastritis during questioning?  
+A. Pain relieved by eating  
+B. Pain worsened after eating  
+C. Night-time pain relieved by food  
+D. Pain radiating to the back  
+**Answer:** B  
+
+**2.** A 50-year-old man complains of fatigue, dark urine, and yellowish discoloration of eyes. On examination, scleral icterus and hepatomegaly are present. Which laboratory test best confirms the suspected diagnosis?  
+A. Serum creatinine  
+B. Serum bilirubin and liver enzymes  
+C. Stool occult blood  
+D. Serum amylase  
+**Answer:** B  
+
+**3.** A 32-year-old woman presents with chronic diarrhea and weight loss. Her stool floats and is difficult to flush. Which instrumental test is most useful to confirm the suspected malabsorption?  
+A. Colonoscopy  
+B. Upper endoscopy with small bowel biopsy  
+C. Abdominal X-ray  
+D. Sigmoidoscopy  
+**Answer:** B  
+
+**4.** A 40-year-old obese woman presents with acute right upper quadrant pain radiating to the shoulder, nausea, and vomiting after fatty meals. What is the most likely positive physical finding?  
+A. Murphy’s sign  
+B. Rovsing’s sign  
+C. Grey Turner’s sign  
+D. Cullen’s sign  
+**Answer:** A  
+
+**5.** A 60-year-old man complains of progressive difficulty swallowing solids and later liquids, accompanied by weight loss. Which instrumental method is most appropriate for diagnosis?  
+A. Abdominal ultrasound  
+B. Esophagogastroduodenoscopy (EGD)  
+C. Colonoscopy  
+D. CT scan of the abdomen  
+**Answer:** B  
+
+**6.** Which of the following symptoms is typically reported by patients with gastroesophageal reflux disease (GERD)?  
+A. Chronic cough  
+B. Difficulty breathing  
+C. Heartburn and regurgitation  
+D. Severe abdominal cramping  
+**Answer:** C  
+
+**7.** A 38-year-old man with a history of alcohol use presents with severe epigastric pain radiating to the back and vomiting. Which laboratory finding is most characteristic?  
+A. Elevated ALT and AST  
+B. Elevated amylase and lipase  
+C. Low albumin  
+D. Elevated bilirubin  
+**Answer:** B  
+
+**8.** Which instrumental method is most commonly used to diagnose conditions like gastric ulcers or esophageal varices?  
+A. Abdominal X-ray  
+B. Upper gastrointestinal endoscopy  
+C. Ultrasound  
+D. Colonoscopy  
+**Answer:** B  
+
+**9.** A 24-year-old man presents with recurrent abdominal pain, diarrhea with blood and mucus, and fever. Colonoscopy reveals continuous mucosal ulceration starting from the rectum. What is the most likely diagnosis?  
+A. Crohn’s disease  
+B. Ulcerative colitis  
+C. Amoebic colitis  
+D. Irritable bowel syndrome  
+**Answer:** B  
+
+**10.** A 70-year-old patient presents with fresh blood in stool but no abdominal pain. Colonoscopy shows multiple diverticula in the sigmoid colon. Which symptom during questioning is characteristic for diverticular bleeding?  
+A. Black tarry stool  
+B. Painless bright red rectal bleeding  
+C. Tenesmus and mucus  
+D. Severe cramping pain  
+**Answer:** B  
+
+**11.** A 62-year-old man presents with progressive difficulty swallowing solids and later liquids, accompanied by weight loss. Which diagnostic procedure is most appropriate?  
+A. Barium swallow  
+B. Esophagogastroduodenoscopy (EGD) with biopsy  
+C. Abdominal ultrasound  
+D. Colonoscopy  
+**Answer:** B  
+
+**12.** A 30-year-old woman complains of early satiety, bloating, and epigastric discomfort unrelated to meals. Physical exam is normal. Which of the following is most consistent with functional (non-ulcer) dyspepsia?  
+A. Weight loss and vomiting  
+B. Normal endoscopic findings  
+C. Hematemesis  
+D. Nocturnal pain relieved by food  
+**Answer:** B  
+
+**13.** Dysphagia can be caused by:  
+A. Gastritis only  
+B. Peptic ulcers only  
+C. Neuromuscular disorders or esophageal obstructions  
+D. Elevated liver enzymes  
+**Answer:** C  
+
+**14.** A 45-year-old man presents with recurrent epigastric pain that occurs 2–3 hours after meals and is relieved by eating. Which is the most probable diagnosis?  
+A. Gastric ulcer  
+B. Duodenal ulcer  
+C. GERD  
+D. Chronic gastritis  
+**Answer:** B  
+
+**15.** A 54-year-old man with known duodenal ulcer suddenly develops severe, sharp epigastric pain with board-like rigidity of the abdomen. What is the most likely complication?  
+A. Perforation  
+B. Gastric outlet obstruction  
+C. Penetration into pancreas  
+D. Hemorrhage  
+**Answer:** A  
+
+**16.** A 38-year-old man presents with bulky, foul-smelling, oily stools that float and are difficult to flush. Laboratory tests reveal low fecal elastase. Which organ’s dysfunction most likely caused this?  
+A. Stomach  
+B. Liver  
+C. Pancreas  
+D. Colon  
+**Answer:** C  
+
+**17.** A 32-year-old woman reports chronic diarrhea, weight loss, and anemia. Endoscopic biopsy shows villous atrophy of the small intestine. What is the most likely diagnosis?  
+A. Celiac disease  
+B. Chronic pancreatitis  
+C. Lactose intolerance  
+D. Crohn’s disease  
+**Answer:** A  
+
+**18.** A 40-year-old man presents with fatigue and right upper quadrant discomfort. Labs show elevated ALT 460 U/L and AST 400 U/L, with normal alkaline phosphatase. Which process best explains these findings?  
+A. Bile duct obstruction  
+B. Hepatocellular injury  
+C. Hemolysis  
+D. Cholestasis  
+**Answer:** B  
+
+**19.** A 55-year-old man with liver cirrhosis presents with abdominal distension, splenomegaly, and visible dilated veins on the abdomen. Which finding most directly reflects portal hypertension?  
+A. Ascites  
+B. Hepatic encephalopathy  
+C. Jaundice  
+D. Spider angiomas  
+**Answer:** A  
+
+**20.** A 48-year-old alcoholic male with cirrhosis presents with vomiting of large amounts of blood. Which instrumental method confirms the source of bleeding?  
+A. Abdominal ultrasound  
+B. Upper GI endoscopy  
+C. Colonoscopy  
+D. CT scan  
+**Answer:** B  
+
+**21.** A 52-year-old man with advanced cirrhosis presents with confusion, asterixis (flapping tremor), and sweet (musty) breath odor. Which laboratory finding best confirms hepatic failure?  
+A. Elevated urea and creatinine  
+B. Elevated ammonia and bilirubin  
+C. Low calcium  
+D. High platelets  
+**Answer:** B  
+
+**22.** A common cause of portal hypertension is:  
+A. Peptic ulcer  
+B. Liver cirrhosis  
+C. Cholecystitis  
+D. Gastroenteritis  
+**Answer:** B  
+
+**23.** Which sign is commonly associated with portal hypertension?  
+A. Esophageal varices  
+B. Melena  
+C. Jaundice  
+D. Splenomegaly only  
+**Answer:** A  
+
+**24.** Which symptom is typically associated with liver failure?  
+A. Constipation  
+B. Diarrhea  
+C. Jaundice and confusion (hepatic encephalopathy)  
+D. Hemorrhoids  
+**Answer:** C  
+
+**25.** What laboratory finding is common in liver failure?  
+A. High red blood cell count  
+B. Elevated bilirubin and low albumin levels  
+C. Elevated amylase  
+D. Decreased creatinine  
+**Answer:** B  
+
+**26.** What is the main function of the exocrine pancreas?  
+A. Producing insulin  
+B. Secreting digestive enzymes  
+C. Storing bile  
+D. Filtering blood  
+**Answer:** B  
+
+**27.** Which symptom is commonly associated with exocrine pancreatic insufficiency?  
+A. Constipation  
+B. Heartburn  
+C. Steatorrhea (fatty stools)  
+D. Hematuria  
+**Answer:** C  
+
+**28.** Which test is most commonly used to diagnose exocrine pancreatic insufficiency?  
+A. Liver function test  
+B. Fecal elastase test  
+C. Abdominal ultrasound  
+D. Endoscopy  
+**Answer:** B  
+
+**29.** Which of the following vitamins are often deficient in patients with exocrine pancreatic insufficiency?  
+A. Vitamin C and B  
+B. Fat-soluble vitamins (A, D, E, K)  
+C. Vitamin B12 only  
+D. All water-soluble vitamins  
+**Answer:** B  
+
+**30.** Which is the most common cause of acute cholecystitis?  
+A. Pancreatitis  
+B. Gallstones obstructing the cystic duct  
+C. Hepatitis  
+D. Gastric ulcers  
+**Answer:** B  
+
+**31.** What is the typical symptom of acute cholecystitis?  
+A. Right upper quadrant abdominal pain  
+B. Left upper quadrant pain  
+C. Severe diarrhea  
+D. Diffuse lower abdominal pain  
+**Answer:** A  
+
+**32.** A positive Murphy's sign indicates:  
+A. Pancreatitis  
+B. Liver abscess  
+C. Acute cholecystitis  
+D. Appendicitis  
+**Answer:** C  
+
+**33.** Which imaging method is often the first choice to diagnose cholecystitis?  
+A. CT scan  
+B. Ultrasound  
+C. MRI  
+D. PET scan  
+**Answer:** B  
+
+**34.** Gallstones are primarily composed of:  
+A. Calcium deposits  
+B. Cholesterol  
+C. Protein fragments  
+D. Uric acid  
+**Answer:** B  
+
+**35.** Which of the following is NOT a common risk factor for gallstones?  
+A. Low cholesterol diet  
+B. Obesity  
+C. Female gender  
+D. Age over 40  
+**Answer:** A  
+
+**36.** What term describes pain due to gallstones blocking the bile duct?  
+A. Colitis  
+B. Gastric pain  
+C. Biliary colic  
+D. Enteritis  
+**Answer:** C  
+
+**37.** Which of the following symptoms would most likely be present in a patient with gallstones causing obstruction?  
+A. Jaundice  
+B. Palpitations  
+C. Hemorrhoids  
+D. Chest pain  
+**Answer:** A  
+
+**38.** What does dyskinesia of the bile ducts refer to?  
+A. Inflammation of the ducts  
+B. Abnormal movement of the bile ducts  
+C. Gallstone formation  
+D. Ulceration of the bile ducts  
+**Answer:** B  
+
+**39.** Which symptom is commonly reported in biliary dyskinesia?  
+A. Nausea without pain  
+B. Right upper quadrant pain, especially after meals  
+C. Rectal bleeding  
+D. Coughing  
+**Answer:** B  
+
+**40.** What type of test is often used to assess gallbladder function in suspected dyskinesia?  
+A. Liver biopsy  
+B. HIDA scan (cholescintigraphy)  
+C. Endoscopy  
+D. Blood culture  
+**Answer:** B  
+
+**41.** Which of the following can be a contributing factor to biliary dyskinesia?  
+A. Dehydration  
+B. High protein intake  
+C. Stress and hormonal changes  
+D. Vitamin C deficiency  
+**Answer:** C  
+
+**42.** Which is a non-surgical treatment approach for managing biliary dyskinesia?  
+A. Dietary modifications and medications to relax the bile ducts  
+B. Appendectomy  
+C. Chemotherapy  
+D. Liver transplant  
+**Answer:** A  
+
+**43.** What is a common diagnostic finding in chronic cholecystitis associated with gallstones?  
+A. Thickened gallbladder wall on ultrasound  
+B. Enlarged spleen  
+C. Fluid in the kidneys  
+D. Inflamed pancreas  
+**Answer:** A  
+
+**44.** Which of the following is an indicator of chronic inflammation in cholecystitis?  
+A. Normal liver enzymes  
+B. Elevated C-reactive protein (CRP)  
+C. Decreased white blood cell count  
+D. Low amylase levels  
+**Answer:** B  
+
+**45.** What is the term for the surgical removal of the gallbladder?  
+A. Hepatectomy  
+B. Cholecystectomy  
+C. Laparotomy  
+D. Colectomy  
+**Answer:** B  
+
+**46.** A 32-year-old woman with long-standing hypertension is found to have mild ankle edema and 1+ protein on urine dipstick. Microscopy shows no casts or cells. Which finding best confirms urinary syndrome?  
+A. Proteinuria and hematuria  
+B. Proteinuria and pyuria  
+C. Proteinuria with or without hematuria or casts  
+D. Hematuria alone  
+**Answer:** C  
+
+**47.** A 14-year-old boy presents 2 weeks after streptococcal pharyngitis with dark urine, facial puffiness, and elevated BP. Which feature is typical for urinary syndrome of glomerulonephritis?  
+A. Isolated pyuria  
+B. Massive proteinuria (>3.5 g/day)  
+C. Hematuria and moderate proteinuria  
+D. Glycosuria  
+**Answer:** C  
+
+**48.** A 25-year-old woman presents with burning pain during urination, frequent small-volume voids, and suprapubic tenderness. What is the most probable diagnosis?  
+A. Acute pyelonephritis  
+B. Acute cystitis  
+C. Urethral stenosis  
+D. Nephrolithiasis  
+**Answer:** B  
+
+**49.** A 60-year-old man complains of frequent nighttime urination and weak urine stream. Prostate enlargement is palpated. What is the leading mechanism of nocturia in this case?  
+A. Decreased renal concentrating ability  
+B. Incomplete bladder emptying  
+C. Osmotic diuresis  
+D. Renal failure  
+**Answer:** B  
+
+**50.** A 35-year-old man presents with facial and leg edema, frothy urine, and weight gain. Laboratory tests show proteinuria 6 g/day, hypoalbuminemia, and hyperlipidemia. Which diagnosis fits best?  
+A. Acute glomerulonephritis  
+B. Nephrotic syndrome  
+C. Pyelonephritis  
+D. Renal tubular acidosis  
+**Answer:** B  
+
+**51.** A patient with nephrotic syndrome develops sudden shortness of breath and chest pain. D-dimer is elevated. Which complication is most likely?  
+A. Pneumonia  
+B. Pulmonary embolism  
+C. Heart failure  
+D. Uremic pericarditis  
+**Answer:** B  
+
+**52.** A 29-year-old woman with fever, chills, and flank pain reports burning urination and frequency. Urine microscopy shows leukocytes and bacteria. Most probable diagnosis?  
+A. Acute cystitis  
+B. Urethritis  
+C. Acute pyelonephritis  
+D. Glomerulonephritis  
+**Answer:** C  
+
+**53.** A 40-year-old smoker presents with painless gross hematuria. No proteinuria. Ultrasound shows a mass in the bladder. Which cause of hematuria does this represent?  
+A. Glomerular  
+B. Post-renal  
+C. Pre-renal  
+D. Functional  
+**Answer:** B  
+
+**54.** A 68-year-old man with long-standing BPH suddenly cannot urinate despite severe urge and suprapubic pain. What is the first step in management?  
+A. Give diuretics  
+B. Perform cystoscopy  
+C. Insert urinary catheter  
+D. Administer antibiotics  
+**Answer:** C  
+
+**55.** A common complication of nephrotic syndrome is:  
+A. Frequent infections  
+B. Fractures  
+C. Neuropathy  
+D. Joint pain  
+**Answer:** A  
+
+**56.** Dysuria is best defined as:  
+A. Frequent urination at night  
+B. Blood in urine  
+C. Decreased urine output  
+D. Painful or difficult urination  
+**Answer:** D  
+
+**57.** Which of the following is a common cause of dysuric syndrome?  
+A. Gastroenteritis  
+B. Urinary tract infection (UTI)  
+C. Anemia  
+D. Hypertension  
+**Answer:** B  
+
+**58.** Which symptom is NOT typical of dysuric syndromes?  
+A. Frequent urination  
+B. Urinary incontinence  
+C. Painful urination  
+D. Coughing  
+**Answer:** D  
+
+**59.** Which diagnostic test is commonly used to identify the cause of dysuric syndromes?  
+A. Blood culture  
+B. Chest X-ray  
+C. Urine culture  
+D. ECG  
+**Answer:** C  
+
+**60.** A patient presenting with painful urination and fever may have:  
+A. Acute pyelonephritis  
+B. Nephrotic syndrome  
+C. Hyperlipidemia  
+D. Hypotension  
+**Answer:** A  
+
+**61.** A burning sensation during urination is often associated with:  
+A. Diabetes  
+B. Nephrotic syndrome  
+C. Chronic kidney disease  
+D. Urinary tract infection (UTI)  
+**Answer:** D  
+
+**62.** Dysuric syndromes can be aggravated by:  
+A. Consuming high amounts of water  
+B. Exercising regularly  
+C. Holding urine for extended periods  
+D. Eating fruits  
+**Answer:** C  
+
+**63.** Which of the following medications may be used to treat painful urination caused by a UTI?  
+A. Antihistamines  
+B. Antibiotics  
+C. Steroids  
+D. NSAIDs  
+**Answer:** B  
+
+**64.** In males, which condition can lead to dysuric symptoms due to obstruction?  
+A. Liver disease  
+B. Benign prostatic hyperplasia (BPH)  
+C. Hypothyroidism  
+D. Fractures  
+**Answer:** B  
+
+**65.** Hematuria combined with dysuria may indicate:  
+A. Asthma  
+B. Cystitis or bladder infection  
+C. Migraine  
+D. Vitamin deficiency  
+**Answer:** B  
+
+**66.** What is renal hypertension commonly caused by?  
+A. Atherosclerosis of the renal arteries  
+B. High salt intake  
+C. Obesity  
+D. Dehydration  
+**Answer:** A  
+
+**67.** Which of the following is a characteristic symptom of renal hypertension?  
+A. Night sweats  
+B. High blood pressure that is resistant to treatment  
+C. Low blood pressure  
+D. Frequent urination  
+**Answer:** B  
+
+**68.** What type of imaging is often used to diagnose renal artery stenosis?  
+A. CT angiography  
+B. X-ray  
+C. PET scan  
+D. ECG  
+**Answer:** A  
+
+**69.** What hormone is involved in the pathophysiology of renal hypertension?  
+A. Insulin  
+B. Renin  
+C. Thyroxine  
+D. Estrogen  
+**Answer:** B  
+
+**70.** Renal hypertension can lead to:  
+A. Increased risk of heart failure  
+B. Reduced blood pressure  
+C. Anemia  
+D. Hyperthyroidism  
+**Answer:** A  
+
+**71.** A 63-year-old woman presents with constipation, depression, and dry skin. On examination, she has delayed relaxation of ankle reflexes. Which additional sign supports hypothyroidism?  
+A. Lid retraction  
+B. Periorbital puffiness  
+C. Palmar erythema  
+D. Hyperreflexia  
+**Answer:** B  
+
+**72.** What is the primary goal in treating renal hypertension?  
+A. Lowering cholesterol  
+B. Reducing protein intake  
+C. Controlling blood pressure  
+D. Increasing fluid intake  
+**Answer:** C  
+
+**73.** What condition often coexists with renal hypertension?  
+A. Hyperlipidemia  
+B. Chronic obstructive pulmonary disease (COPD)  
+C. Diabetes mellitus  
+D. Ulcers  
+**Answer:** C  
+
+**74.** Renal hypertension can be secondary to which kidney condition?  
+A. Glomerulonephritis  
+B. Hyperthyroidism  
+C. Myocarditis  
+D. Migraine  
+**Answer:** A  
+
+**75.** Which symptom is NOT associated with renal hypertension?  
+A. Headaches  
+B. Proteinuria  
+C. Weight gain  
+D. Visual disturbances  
+**Answer:** C  
+
+**76.** What is a primary characteristic of acute renal failure?  
+A. Gradual decline in kidney function  
+B. Sudden loss of kidney function  
+C. Increased production of urine  
+D. Complete absence of urination  
+**Answer:** B  
+
+**77.** Chronic renal failure is most commonly associated with:  
+A. Long-term diabetes and hypertension  
+B. Acute infections  
+C. Liver disease  
+D. Skin conditions  
+**Answer:** A  
+
+**78.** Which laboratory test is essential for diagnosing renal failure?  
+A. Complete blood count (CBC)  
+B. Blood urea nitrogen (BUN) and creatinine levels  
+C. Chest X-ray  
+D. Liver function test  
+**Answer:** B  
+
+**79.** A patient with renal failure often presents with:  
+A. High energy levels  
+B. Edema and fatigue  
+C. Increased appetite  
+D. Rapid hair growth  
+**Answer:** B  
+
+**80.** What type of diet is recommended for patients with chronic renal failure?  
+A. High protein  
+B. Low sodium and low protein  
+C. High carbohydrate  
+D. High sodium  
+**Answer:** B  
+
+**81.** Which electrolyte imbalance is commonly seen in renal failure?  
+A. Hyperkalemia (high potassium)  
+B. Hypoglycemia  
+C. Hypocalcemia  
+D. Hypermattemia  
+**Answer:** A  
+
+**82.** What is the term for accumulation of urea and other nitrogenous wastes in the blood due to kidney failure?  
+A. Uremia  
+B. Proteinuria  
+C. Dysuria  
+D. Hematuria  
+**Answer:** A  
+
+**83.** Which is a common complication of chronic renal failure?  
+A. Frequent colds  
+B. Anemia  
+C. Hyperthyroidism  
+D. Low cholesterol  
+**Answer:** B  
+
+**84.** A 60-year-old man presents with coarse facial features, enlarged hands, and joint pain. On examination, his handshake is strong and spade-like. What additional finding would you expect?  
+A. Loss of body hair  
+B. Reduced visual acuity  
+C. Tongue enlargement  
+D. Sunken eyes  
+**Answer:** C  
+
+**85.** What is the name of the syndrome where kidney failure causes multiple organ dysfunctions?  
+A. Nephrotic syndrome  
+B. Uremic syndrome  
+C. Metabolic syndrome  
+D. Polycystic kidney disease  
+**Answer:** B  
+
+**86.** Which of the following is a common symptom of anemia identified during questioning?  
+A. Night sweats  
+B. Fatigue and weakness  
+C. Abdominal pain  
+D. Weight gain  
+**Answer:** B  
+
+**87.** During a physical examination, which sign may indicate the presence of anemia?  
+A. Cyanosis  
+B. Jaundice  
+C. Pallor  
+D. Edema  
+**Answer:** C  
+
+**88.** What laboratory finding is characteristic of iron deficiency anemia?  
+A. Increased white blood cell count  
+B. Low hemoglobin and hematocrit levels  
+C. Elevated platelet count  
+D. Increased reticulocyte count  
+**Answer:** B  
+
+**89.** Which symptom is often associated with vitamin B12 deficiency?  
+A. Nausea  
+B. Peripheral neuropathy  
+C. Shortness of breath  
+D. Edema  
+**Answer:** B  
+
+**90.** The presence of petechiae during physical examination may suggest:  
+A. Dehydration  
+B. Thrombocytopenia  
+C. Anemia  
+D. Liver disease  
+**Answer:** B  
+
+**91.** What symptom is commonly reported by patients with leukemia?  
+A. Severe headaches  
+B. Unexplained bruising  
+C. Joint pain  
+D. Abdominal cramps  
+**Answer:** B  
+
+**92.** A common physical finding in lymphoma patients is:  
+A. Enlarged spleen  
+B. Increased heart rate  
+C. High blood pressure  
+D. Fever  
+**Answer:** A  
+
+**93.** Which laboratory test is primarily used to diagnose thrombocytopenia?  
+A. Complete blood count (CBC)  
+B. Prothrombin time (PT)  
+C. Blood glucose level  
+D. Urinalysis  
+**Answer:** A  
+
+**94.** Night sweats, fever, and unexplained weight loss are classic symptoms of:  
+A. Iron deficiency anemia  
+B. Hodgkin's lymphoma  
+C. Thalassemia  
+D. Aplastic anemia  
+**Answer:** B  
+
+**95.** What imaging technique is often used to detect lymph node enlargement in lymphoma?  
+A. CT scan  
+B. MRI  
+C. Ultrasound  
+D. X-ray  
+**Answer:** A  
+
+**96.** Which of the following is a symptom of hemolytic anemia?  
+A. Itching  
+B. Jaundice  
+C. Diarrhea  
+D. Frequent infections  
+**Answer:** B  
+
+**97.** Pain crises are primarily associated with which hematologic disorder?  
+A. Aplastic anemia  
+B. Sickle cell disease  
+C. Thalassemia major  
+D. Hemophilia  
+**Answer:** B  
+
+**98.** The presence of Howell-Jolly bodies on a blood smear indicates:  
+A. Iron deficiency  
+B. Spleen dysfunction  
+C. Acute infection  
+D. Dehydration  
+**Answer:** B  
+
+**99.** Which condition is characterized by prolonged bleeding and easy bruising?  
+A. Hemophilia  
+B. Polycythemia vera  
+C. Vitamin C deficiency  
+D. Iron overload  
+**Answer:** A  
+
+**100.** What is the primary laboratory test used to evaluate the coagulation status?  
+A. Complete blood count (CBC)  
+B. Coagulation panel (PT/aPTT)  
+C. Serum electrolytes  
+D. Blood urea nitrogen (BUN)  
+**Answer:** B  
+
+**101.** Hemarthrosis is a symptom typically associated with:  
+A. Hemophilia  
+B. Iron deficiency anemia  
+C. Polycythemia  
+D. Sickle cell anemia  
+**Answer:** A  
+
+**102.** Pancytopenia is characterized by which of the following?  
+A. Low hemoglobin only  
+B. Increased white blood cells  
+C. Low counts of red blood cells, white blood cells, and platelets  
+D. Elevated liver enzymes  
+**Answer:** C  
+
+**103.** What is a key laboratory finding in patients with multiple myeloma?  
+A. Low platelet count  
+B. Presence of monoclonal protein  
+C. High reticulocyte count  
+D. Elevated hemoglobin  
+**Answer:** B  
+
+**104.** Which symptom may indicate polycythemia vera?  
+A. Low energy and fatigue  
+B. Increased hematocrit and hemoglobin  
+C. Frequent infections  
+D. Easy bruising  
+**Answer:** B  
+
+**105.** Hypercalcemia is often seen in which condition?  
+A. Sickle cell disease  
+B. Thalassemia  
+C. Multiple myeloma  
+D. Aplastic anemia  
+**Answer:** C  
+
+**106.** Increased reticulocyte count in anemia typically indicates:  
+A. Bone marrow suppression  
+B. Increased red blood cell production  
+C. Chronic infection  
+D. Nutritional deficiency  
+**Answer:** B  
+
+**107.** A high erythrocyte sedimentation rate (ESR) may suggest:  
+A. Dehydration  
+B. Infection or inflammation  
+C. Low iron levels  
+D. Bone marrow failure  
+**Answer:** B  
+
+**108.** What finding is common in patients with leukopenia?  
+A. Increased bruising  
+B. Frequent infections  
+C. Jaundice  
+D. Fatigue  
+**Answer:** B  
+
+**109.** Thrombocytopenia can result from which of the following conditions?  
+A. Chronic renal failure  
+B. Vitamin B12 deficiency  
+C. Hemolytic anemia  
+D. All of the above  
+**Answer:** D  
+
+**110.** A low reticulocyte count in a patient with anemia suggests:  
+A. Increased red blood cell production  
+B. Bone marrow failure  
+C. Hemolysis  
+D. Nutritional deficiency  
+**Answer:** B  
+
+**111.** A 70-year-old woman presents with back pain and loss of height. Examination reveals kyphosis and tenderness over the thoracic spine. Which finding supports osteoporotic vertebral compression fracture?  
+A. Midline tenderness with preserved range of motion  
+B. Lateral tenderness and muscle spasm  
+C. Warmth and swelling  
+D. Bruising over spine  
+**Answer:** A  
+
+**112.** Which of the following is a common symptom of anemia?  
+A. Excessive sweating  
+B. Fatigue and weakness  
+C. Frequent urination  
+D. Chest pain  
+**Answer:** B  
+
+**113.** What laboratory finding is typical for sideropenic anemia?  
+A. Elevated white blood cell count  
+B. Decreased serum ferritin  
+C. Increased serum ferritin  
+D. High reticulocyte count  
+**Answer:** B  
+
+**114.** In hemolytic anemia, which of the following is commonly increased?  
+A. Serum haptoglobin  
+B. Bilirubin levels  
+C. Platelet count  
+D. Reticulocyte production index  
+**Answer:** B  
+
+**115.** What is a characteristic finding in hemorrhagic syndrome?  
+A. Elevated blood pressure  
+B. Presence of petechiae  
+C. High fever  
+D. Weight gain  
+**Answer:** B  
+
+**116.** Which condition is characterized by increased blood cell production in the bone marrow?  
+A. Hemolytic anemia  
+B. Sideropenic anemia  
+C. Hyperplastic syndrome  
+D. Hemorrhagic syndrome  
+**Answer:** C  
+
+**117.** What is a common cause of disseminated intravascular coagulation (DIC)?  
+A. Hypertension  
+B. Liver failure  
+C. Severe infection (sepsis)  
+D. Iron deficiency  
+**Answer:** C  
+
+**118.** In anemia, the mean corpuscular volume (MCV) is usually:  
+A. Increased  
+B. Decreased  
+C. Normal  
+D. Variable  
+**Answer:** D  
+
+**119.** What symptom is most commonly associated with sideropenic syndrome?  
+A. Glossitis  
+B. Jaundice  
+C. Swelling of the abdomen  
+D. Palpitations  
+**Answer:** A  
+
+**120.** In hemolytic syndrome, which laboratory test helps confirm hemolysis?  
+A. Coagulation panel  
+B. Peripheral blood smear  
+C. Liver function tests  
+D. Serum creatinine  
+**Answer:** B  
+
+**121.** The presence of schistocytes on a blood smear is indicative of:  
+A. Hemolytic anemia  
+B. Sideropenic anemia  
+C. Hyperplastic syndrome  
+D. Hemorrhagic syndrome  
+**Answer:** A  
+
+**122.** What is the primary treatment for severe iron deficiency anemia?  
+A. Blood transfusion  
+B. Iron supplementation  
+C. Vitamin B12 injections  
+D. Erythropoietin therapy  
+**Answer:** B  
+
+**123.** In hyperplastic syndrome, which blood cell type is often elevated?  
+A. Eosinophils  
+B. Lymphocytes  
+C. Granulocytes  
+D. Platelets  
+**Answer:** C  
+
+**124.** Which of the following is a typical symptom of plethoric syndrome?  
+A. Pallor  
+B. Hypertension  
+C. Frequent bruising  
+D. Night sweats  
+**Answer:** B  
+
+**125.** The main cause of hemorrhagic syndrome is often related to:  
+A. Vitamin B12 deficiency  
+B. Coagulation factor deficiencies  
+C. Excessive iron intake  
+D. Bone marrow suppression  
+**Answer:** B  
+
+**126.** Which clinical manifestation is associated with DIC?  
+A. Hemorrhagic diathesis  
+B. Hypercalcemia  
+C. Increased appetite  
+D. Bradycardia  
+**Answer:** A  
+
+**127.** What is a potential complication of severe anemia?  
+A. Heart failure  
+B. Hypertension  
+C. Hyperthyroidism  
+D. Osteoporosis  
+**Answer:** A  
+
+**128.** Which test is essential to diagnose DIC?  
+A. Complete blood count (CBC)  
+B. D-dimer assay  
+C. Serum electrolytes  
+D. Liver function tests  
+**Answer:** B  
+
+**129.** A 35-year-old woman presents with tremor, sweating, and confusion before meals. Symptoms improve with glucose intake. On examination, there are no signs of hyperthyroidism. Which clinical maneuver helps confirm insulinoma?  
+A. 72-hour fasting test  
+B. Glucagon suppression test  
+C. Dexamethasone test  
+D. Tilt-table test  
+**Answer:** A  
+
+**130.** In patients with hemorrhagic syndrome, which blood component is often low?  
+A. Platelets  
+B. Hemoglobin  
+C. White blood cells  
+D. Red blood cells  
+**Answer:** A  
+
+**131.** What laboratory finding is indicative of hyperplastic syndrome?  
+A. Low hemoglobin  
+B. Increased leukocyte count  
+C. Decreased platelet count  
+D. Elevated liver enzymes  
+**Answer:** B  
+
+**132.** Which of the following is not a common symptom of anemia?  
+A. Dizziness  
+B. Nausea  
+C. Cold intolerance  
+D. High fever  
+**Answer:** D  
+
+**133.** The primary complication of untreated iron deficiency anemia is:  
+A. Thrombosis  
+B. Heart failure  
+C. Liver failure  
+D. Kidney disease  
+**Answer:** B  
+
+**134.** Which syndrome is characterized by a decrease in all types of blood cells?  
+A. Sideropenic syndrome  
+B. Hemolytic syndrome  
+C. Hyperplastic syndrome  
+D. Aplastic anemia  
+**Answer:** D  
+
+**135.** What is a common clinical finding in patients with sideropenic anemia?  
+A. Koliomychia (spoon-shaped nails)  
+B. Hyperpigmentation  
+C. Joint swelling  
+D. Alopecia  
+**Answer:** A  
+
+**136.** Which of the following conditions can cause secondary anemia?  
+A. Iron deficiency  
+B. Chronic kidney disease  
+C. Hemolysis  
+D. All of the above  
+**Answer:** D  
+
+**137.** What symptom might indicate severe thrombocytopenia?  
+A. Fever  
+B. Headache  
+C. Spontaneous bleeding  
+D. Nausea  
+**Answer:** C  
+
+**138.** Which factor is most commonly involved in the pathophysiology of DIC?  
+A. Decreased platelet production  
+B. Overactivation of the coagulation cascade  
+C. Underproduction of clotting factors  
+D. Increased fibrinolysis  
+**Answer:** B  
+
+**139.** What finding is characteristic of hemolytic anemia on a blood smear?  
+A. Acanthocytes  
+B. Target cells  
+C. Spherocytes  
+D. Schistocytes  
+**Answer:** D  
+
+**140.** Which dietary deficiency is most commonly linked to sideropenic anemia?  
+A. Vitamin B12  
+B. Folic acid  
+C. Iron  
+D. Vitamin D  
+**Answer:** C  
+
+**141.** In hyperplastic syndrome, what does the term "hyperplastic" refer to?  
+A. Decreased cell production  
+B. Increased cell proliferation  
+C. Cell necrosis  
+D. Cell death  
+**Answer:** B  
+
+**142.** What laboratory test is primarily used to assess thyroid function?  
+A. Serum electrolytes  
+B. Thyroid-stimulating hormone (TSH)  
+C. Complete blood count (CBC)  
+D. Liver function tests  
+**Answer:** B  
+
+**143.** In Addison's disease, which symptom is most characteristic?  
+A. Cushingoid features  
+B. Hyperpigmentation of the skin  
+C. Hyperglycemia  
+D. Weight loss  
+**Answer:** B  
+
+**144.** What is a common finding in Cushing's syndrome?  
+A. Moon facies  
+B. Decreased blood pressure  
+C. Decreased cortisol levels  
+D. Increased insulin sensitivity  
+**Answer:** A  
+
+**145.** Which hormone is primarily elevated in acromegaly?  
+A. Cortisol  
+B. Insulin  
+C. Growth hormone  
+D. Thyroid hormone  
+**Answer:** C  
+
+**146.** A patient with diabetes mellitus may exhibit which of the following symptoms?  
+A. Decreased thirst  
+B. Polyuria  
+C. Weight gain  
+D. Bradycardia  
+**Answer:** B  
+
+**147.** What is the primary symptom of hypothyroidism?  
+A. Increased appetite  
+B. Fatigue and lethargy  
+C. Heat intolerance  
+D. Tachycardia  
+**Answer:** B  
+
+**148.** Which of the following is a common laboratory finding in primary hyperparathyroidism?  
+A. Decreased calcium levels  
+B. Elevated calcium levels  
+C. Increased phosphate levels  
+D. Low alkaline phosphatase  
+**Answer:** B  
+
+**149.** What is the typical presentation of a patient with Graves' disease?  
+A. Cold intolerance and weight gain  
+B. Goiter and exophthalmos  
+C. Fatigue and dry skin  
+D. High blood pressure  
+**Answer:** B  
+
+**150.** Which condition is characterized by insulin resistance?  
+A. Addison's disease  
+B. Cushing's syndrome  
+C. Type 2 diabetes mellitus  
+D. Acromegaly  
+**Answer:** C  
+
+**151.** Which symptom is associated with pheochromocytoma?  
+A. Hypoglycemia  
+B. Paroxysmal hypertension  
+C. Hyperkalemia  
+D. Fatigue  
+**Answer:** B  
+
+**152.** What symptom is characteristic of hyperaldosteronism?  
+A. Hyperkalemia  
+B. Hypertension  
+C. Hypoglycemia  
+D. Dehydration  
+**Answer:** B  
+
+**153.** In patients with diabetic ketoacidosis, which laboratory finding is most likely?  
+A. Elevated blood pH  
+B. Decreased serum ketones  
+C. Metabolic acidosis  
+D. Low blood glucose  
+**Answer:** C  
+
+**154.** What is a common symptom of hyperparathyroidism?  
+A. Nausea and vomiting  
+B. Muscle cramps  
+C. Renal stones  
+D. Cold intolerance  
+**Answer:** C  
+
+**155.** Which of the following findings is indicative of thyroid storm?  
+A. Bradycardia  
+B. Fever and tachycardia  
+C. Hypoglycemia  
+D. Decreased temperature  
+**Answer:** B  
+
+**156.** Which symptom is commonly observed in a patient with primary adrenal insufficiency?  
+A. Hyperglycemia  
+B. Hypotension  
+C. Weight gain  
+D. Insomnia  
+**Answer:** B  
+
+**157.** What is a common symptom of Type 1 diabetes mellitus?  
+A. Increased thirst  
+B. Weight gain  
+C. Bradycardia  
+D. Cold intolerance  
+**Answer:** A  
+
+**158.** What laboratory test is commonly used to diagnose hyperthyroidism?  
+A. Serum electrolytes  
+B. Serum TSH and free T4  
+C. Liver function tests  
+D. CBC  
+**Answer:** B  
+
+**159.** Which of the following is a common finding in patients with Hashimoto's thyroiditis?  
+A. Hyperthyroidism  
+B. Elevated TSH  
+C. Exophthalmos  
+D. Increased appetite  
+**Answer:** B  
+
+**160.** What is a common complication of untreated hyperthyroidism?  
+A. Heart failure  
+B. Weight loss  
+C. Osteoporosis  
+D. All of the above  
+**Answer:** D  
+
+**161.** In diabetes insipidus, what symptom is most characteristic?  
+A. Polyuria  
+B. Hypoglycemia  
+C. Weight gain  
+D. Fatigue  
+**Answer:** A  
+
+**162.** What is a classic symptom of acromegaly?  
+A. Enlarged hands and feet  
+B. Hypoglycemia  
+C. Decreased body hair  
+D. Cold intolerance  
+**Answer:** A  
+
+**163.** Which of the following conditions is characterized by elevated cortisol levels?  
+A. Addison's disease  
+B. Cushing's syndrome  
+C. Hypopituitarism  
+D. Pheochromocytoma  
+**Answer:** B  
+
+**164.** Which symptom is associated with hypersecretion of growth hormone in adults?  
+A. Decreased bone density  
+B. Acromegaly  
+C. Short stature  
+D. Fatigue  
+**Answer:** B  
+
+**165.** What symptom is common in patients with pheochromocytoma during a hypertensive crisis?  
+A. Severe headache  
+B. Diarrhea  
+C. Cold extremities  
+D. Bradycardia  
+**Answer:** A  
+
+**166.** What test is commonly used to confirm the diagnosis of adrenal insufficiency?  
+A. Dexamethasone suppression test  
+B. ACTH stimulation test  
+C. Insulin tolerance test  
+D. Serum calcium test  
+**Answer:** B  
+
+**167.** Which of the following is a common symptom of hyperglycemia?  
+A. Sweating  
+B. Polyuria  
+C. Confusion  
+D. Tremors  
+**Answer:** B  
+
+**168.** What is the typical blood glucose level that defines hyperglycemia?  
+A. Below 70 mg/dL  
+B. 70-100 mg/dL  
+C. Above 130 mg/dL  
+D. Below 140 mg/dL  
+**Answer:** C  
+
+**169.** What is a common consequence of untreated chronic hyperglycemia?  
+A. Weight gain  
+B. Diabetic ketoacidosis  
+C. Hypotension  
+D. Hyperkalemia  
+**Answer:** B  
+
+**170.** In cases of hypoglycemia, which of the following symptoms may be observed?  
+A. Increased thirst  
+B. Hunger and irritability  
+C. Weight gain  
+D. Fatigue  
+**Answer:** B  
+
+**171.** A 28-year-old man presents with muscle cramps and perioral numbness. Chvostek’s and Trousseau’s signs are positive. Which biochemical abnormality is expected?  
+A. High calcium  
+B. Low phosphate  
+C. Low calcium  
+D. High magnesium  
+**Answer:** C  
+
+**172.** Which hormone is primarily responsible for lowering blood glucose levels?  
+A. Glucagon  
+B. Insulin  
+C. Cortisol  
+D. Adrenaline  
+**Answer:** B  
+
+**173.** What is the primary symptom of hyperthyroidism?  
+A. Fatigue  
+B. Cold intolerance  
+C. Weight loss  
+D. Depression  
+**Answer:** C  
+
+**174.** Which laboratory test is commonly used to diagnose hyperthyroidism?  
+A. Serum TSH  
+B. Serum glucose  
+C. Serum creatinine  
+D. Serum electrolytes  
+**Answer:** A  
+
+**175.** A patient with hypothyroidism may exhibit which of the following symptoms?  
+A. Heat intolerance  
+B. Weight loss  
+C. Bradycardia  
+D. Increased appetite  
+**Answer:** C  
+
+**176.** What is the main treatment for hypothyroidism?  
+A. Antithyroid medications  
+B. Hormone replacement therapy with levothyroxine  
+C. Radioactive iodine therapy  
+D. Surgery  
+**Answer:** B  
+
+**177.** What is a typical sign of Graves' disease, a form of hyperthyroidism?  
+A. Goiter  
+B. Weight gain  
+C. Cold intolerance  
+D. Fatigue  
+**Answer:** A  
+
+**178.** In patients with hyperglycemia, what is the most common cause of dehydration?  
+A. Increased thirst  
+B. Polyuria  
+C. Diarrhea  
+D. Excessive sweating  
+**Answer:** B  
+
+**179.** Which symptom is indicative of hypothyroidism?  
+A. Increased sweating  
+B. Cold intolerance  
+C. Increased heart rate  
+D. Insomnia  
+**Answer:** B  
+
+**180.** Which complication is most associated with poorly controlled diabetes?  
+A. Hypothyroidism  
+B. Cardiovascular disease  
+C. Cushing's syndrome  
+D. Addison's disease  
+**Answer:** B  
+
+**181.** In patients with thyroid storm, which symptom is commonly observed?  
+A. Hypothermia  
+B. Severe anxiety and agitation  
+C. Bradycardia  
+D. Weight gain  
+**Answer:** B  
+
+**182.** Which of the following is a common finding in a patient with untreated hyperthyroidism?  
+A. Cold, dry skin  
+B. Hair loss  
+C. Tachycardia  
+D. Decreased appetite  
+**Answer:** C  
+
+**183.** What dietary modification may benefit a patient with hypoglycemia?  
+A. High-sugar diet  
+B. Regular meals and snacks with complex carbohydrates  
+C. Low-carbohydrate diet  
+D. High-fat diet  
+**Answer:** B  
+
+**184.** What is a common symptom of long-term hyperglycemia?  
+A. Muscle cramps  
+B. Diabetic retinopathy  
+C. Cold intolerance  
+D. Tachycardia  
+**Answer:** B  
+
+**185.** What is the primary effect of glucagon on blood glucose levels?  
+A. Lowers blood glucose  
+B. Stabilizes blood glucose  
+C. Raises blood glucose  
+D. Has no effect on blood glucose  
+**Answer:** C  
+
+**186.** Which of the following laboratory tests is used to monitor long-term blood glucose control?  
+A. Fasting blood glucose  
+B. Hemoglobin A1c  
+C. Serum TSH  
+D. Serum creatinine  
+**Answer:** B  
+
+**187.** What is a possible symptom of adrenal crisis in a patient with adrenal insufficiency?  
+A. Hyperkalemia  
+B. Hypertension  
+C. Hyperglycemia  
+D. Fever  
+**Answer:** D  
+
+**188.** Which symptom might indicate a severe case of hypothyroidism?  
+A. Severe anxiety  
+B. Myxedema coma  
+C. Tachycardia  
+D. Hyperactivity  
+**Answer:** B  
+
+**189.** What might indicate the presence of a thyrotoxic crisis?  
+A. Severe hypoglycemia  
+B. Unexplained fatigue  
+C. Elevated body temperature and tachycardia  
+D. Cold extremities  
+**Answer:** C  
+
+**190.** In patients with type 1 diabetes, which factor can cause hypoglycemia?  
+A. Excessive carbohydrate intake  
+B. Skipping meals  
+C. Sedentary lifestyle  
+D. Overeating  
+**Answer:** B  
+
+**191.** Which condition can result from chronic untreated hyperthyroidism?  
+A. Weight gain  
+B. Osteoporosis  
+C. Bradycardia  
+D. Anemia  
+**Answer:** B  
+
+**192.** Which condition is characterized by excessive production of cortisol?  
+A. Hypocorticism  
+B. Cushing's syndrome (hypercorticism)  
+C. Addison's disease  
+D. Acromegaly  
+**Answer:** B  
+
+**193.** What is a common symptom of Cushing's syndrome?  
+A. Weight loss  
+B. Moon facies  
+C. Hypoglycemia  
+D. Cold intolerance  
+**Answer:** B  
+
+**194.** What is the main cause of hypocorticism?  
+A. Overproduction of cortisol  
+B. Underproduction of cortisol  
+C. Excessive growth hormone  
+D. Insulin resistance  
+**Answer:** B  
+
+**195.** Which syndrome is associated with a deficiency of growth hormone in childhood?  
+A. Acromegaly  
+B. Gigantism  
+C. Pituitary nanism  
+D. Cushing's syndrome  
+**Answer:** C  
+
+**196.** What is a common physical feature of patients with acromegaly?  
+A. Short stature  
+B. Enlarged hands and feet  
+C. Thin, frail appearance  
+D. Hyperactivity  
+**Answer:** B  
+
+**197.** Which hormone is primarily responsible for promoting growth in children?  
+A. Cortisol  
+B. Insulin  
+C. Growth hormone (GH)  
+D. Thyroid hormone  
+**Answer:** C  
+
+**198.** What is a potential complication of untreated acromegaly?  
+A. Osteoporosis  
+B. Diabetes mellitus  
+C. Hypertension  
+D. All of the above  
+**Answer:** D  
+
+**199.** Which of the following is a common symptom of hypocorticism (Addison's disease)?  
+A. Weight gain  
+B. Hyperpigmentation of the skin  
+C. Increased appetite  
+D. Elevated blood pressure  
+**Answer:** B  
+
+**200.** Gigantism occurs due to excess secretion of growth hormone before which event?  
+A. Fusion of the epiphyseal growth plates  
+B. Puberty  
+C. Menopause  
+D. Adulthood  
+**Answer:** A  
+
+**201.** What is the primary treatment for Cushing's syndrome?  
+A. Hormone replacement therapy  
+B. Surgery to remove the tumor  
+C. Radiation therapy  
+D. Chemotherapy  
+**Answer:** B  
+
+**202.** Which diagnostic test is commonly used to confirm the diagnosis of acromegaly?  
+A. Serum cortisol level  
+B. Growth hormone suppression test  
+C. MRI of the pituitary gland  
+D. CT scan of the abdomen  
+**Answer:** B  
+
+**203.** What dietary modification is often recommended for managing obesity?  
+A. High-fat diet  
+B. Low-carbohydrate diet  
+C. Balanced diet with controlled portions  
+D. High-protein diet  
+**Answer:** C  
+
+**204.** What physical examination finding is characteristic of hypercorticism?  
+A. Increased muscle mass  
+B. Central obesity with thin extremities  
+C. Decreased blood pressure  
+D. Pale skin  
+**Answer:** B  
+
+**205.** Which of the following is a symptom of hypercorticism?  
+A. Fatigue  
+B. Abdominal pain  
+C. Osteoporosis  
+D. All of the above  
+**Answer:** D  
+
+**206.** What is the effect of excessive growth hormone after the closure of growth plates?  
+A. Gigantism  
+B. Acromegaly  
+C. Pituitary nanism  
+D. Obesity  
+**Answer:** B  
+
+**207.** In children, what is the primary consequence of growth hormone deficiency?  
+A. Rapid weight gain  
+B. Short stature  
+C. Increased energy levels  
+D. Hyperactivity  
+**Answer:** B  
+
+**208.** Which symptom is indicative of hypocorticism?  
+A. Increased energy  
+B. Muscle weakness  
+C. Elevated cortisol levels  
+D. Increased blood pressure  
+**Answer:** B  
+
+**209.** What is a common laboratory finding in patients with hypercorticism?  
+A. Low blood glucose  
+B. Elevated serum cortisol  
+C. Low potassium levels  
+D. Elevated calcium levels  
+**Answer:** B  
+
+**210.** What syndrome can develop as a result of prolonged obesity?  
+A. Metabolic syndrome  
+B. Cushing's syndrome  
+C. Hyperthyroidism  
+D. Hypothyroidism  
+**Answer:** A  
+
+**211.** What treatment is commonly used for pituitary nanism?  
+A. Somatostatin analogs  
+B. Growth hormone therapy  
+C. Cortisol replacement  
+D. Thyroid hormone replacement  
+**Answer:** B  
+
+**212.** What is the typical age of onset for symptoms of acromegaly?  
+A. Childhood  
+B. Adolescence  
+C. Middle adulthood  
+D. Old age  
+**Answer:** C  
+
+**213.** Which psychological effect can be associated with obesity?  
+A. Increased self-esteem  
+B. Depression  
+C. Improved social interactions  
+D. None of the above  
+**Answer:** B  
+
+**214.** What is the role of cortisol in the body?  
+A. Increases insulin sensitivity  
+B. Regulates metabolism and immune response  
+C. Promotes growth  
+D. Decreases blood glucose levels  
+**Answer:** B  
+
+**215.** Which of the following is a treatment option for obesity?  
+A. Caloric restriction  
+B. Increased physical activity  
+C. Weight loss medications  
+D. All of the above  
+**Answer:** D  
+
+**216.** What is an important consideration in managing a patient with acromegaly?  
+A. Regular monitoring for cardiovascular complications  
+B. Limiting fluid intake  
+C. Strict low-sugar diet  
+D. High-protein diet  
+**Answer:** A  
+
+**217.** What is the most common symptom of osteoarthritis?  
+A. Joint swelling  
+B. Morning stiffness  
+C. Pain during movement  
+D. Fever  
+**Answer:** C  
+
+**218.** Which of the following symptoms is typically associated with rheumatoid arthritis?  
+A. Asymmetrical joint pain  
+B. Joint stiffness in the morning  
+C. Pain that worsens with rest  
+D. Localized joint swelling  
+**Answer:** B  
+
+**219.** What is a classic symptom of fibromyalgia?  
+A. Sharp, localized pain  
+B. Widespread musculoskeletal pain  
+C. Joint deformity  
+D. Bone tenderness  
+**Answer:** B  
+
+**220.** In which condition is a "swan neck" deformity commonly seen?  
+A. Osteoarthritis  
+B. Rheumatoid arthritis  
+C. Psoriatic arthritis  
+D. Gout  
+**Answer:** B  
+
+**221.** Which symptom is most indicative of gout?  
+A. Pain in the knee  
+B. Sudden, severe pain in the big toe  
+C. Joint swelling with warmth  
+D. Chronic back pain  
+**Answer:** B  
+
+**222.** What laboratory test is commonly elevated in patients with rheumatoid arthritis?  
+A. Hemoglobin  
+B. Erythrocyte sedimentation rate (ESR)  
+C. Platelet count  
+D. Creatinine  
+**Answer:** B  
+
+**223.** What is a characteristic feature of osteoporotic fractures?  
+A. Occur after high-impact trauma  
+B. Typically involve the vertebrae  
+C. Pain is immediate and severe  
+D. Require surgical intervention  
+**Answer:** B  
+
+**224.** Which imaging modality is most useful in diagnosing stress fractures?  
+A. X-ray  
+B. MRI  
+C. CT scan  
+D. Ultrasound  
+**Answer:** B  
+
+**225.** What is a common symptom of carpal tunnel syndrome?  
+A. Elbow pain  
+B. Numbness and tingling in the thumb and index finger  
+C. Shoulder stiffness  
+D. Hip pain  
+**Answer:** B  
+
+**226.** Which condition is characterized by pain and stiffness in the lower back?  
+A. Osteoarthritis  
+B. Ankylosing spondylitis  
+C. Rheumatoid arthritis  
+D. Fibromyalgia  
+**Answer:** B  
+
+**227.** What is a primary clinical feature of myositis?  
+A. Increased joint mobility  
+B. Muscle weakness  
+C. Bone pain  
+D. Joint swelling  
+**Answer:** B  
+
+**228.** Which of the following is a common symptom of septic arthritis?  
+A. Gradual onset of pain  
+B. Pain, swelling, and warmth in a single joint  
+C. Symmetrical joint pain  
+D. Chronic low-grade fever  
+**Answer:** B  
+
+**229.** What is the main cause of plantar fasciitis?  
+A. Aging  
+B. Overuse or strain  
+C. Infection  
+D. Osteoporosis  
+**Answer:** B  
+
+**230.** In patients with osteoarthritis, which of the following findings is common on physical examination?  
+A. Joint tenderness with swelling  
+B. Creptius during joint movement  
+C. Warmth over the affected joint  
+D. Fever  
+**Answer:** B  
+
+**231.** What is a significant risk factor for developing osteoarthritis?  
+A. Being underweight  
+B. Regular exercise  
+C. Previous joint injury  
+D. Young age  
+**Answer:** C  
+
+**232.** Which symptom is often associated with rheumatoid arthritis in the hands?  
+A. Heberden's nodes  
+B. Bouchard's nodes  
+C. Ulnar deviation  
+D. Morning stiffness  
+**Answer:** C  
+
+**233.** What is the typical age range for the onset of symptoms in ankylosing spondylitis?  
+A. Childhood  
+B. Early adulthood  
+C. Middle age  
+D. Older age  
+**Answer:** B  
+
+**234.** Which of the following symptoms is NOT typical of rheumatoid arthritis?  
+A. Fatigue  
+B. Weight loss  
+C. Fever  
+D. Acute pain in one joint  
+**Answer:** D  
+
+**235.** What type of joint is primarily affected in osteoarthritis?  
+A. Synovial joints  
+B. Fibrous joints  
+C. Cartilaginous joints  
+D. All types of joints  
+**Answer:** A  
+
+**236.** What is a common complication of untreated rheumatoid arthritis?  
+A. Joint fusion  
+B. Osteomyelitis  
+C. Gout  
+D. Osteosarcoma  
+**Answer:** A  
+
+**237.** What physical examination finding is typically associated with a meniscus tear?  
+A. Patellar instability  
+B. Joint line tenderness  
+C. Anterior drawer sign  
+D. Quadriceps atrophy  
+**Answer:** B  
+
+**238.** Which type of arthritis is associated with psoriasis?  
+A. Osteoarthritis  
+B. Rheumatoid arthritis  
+C. Gouty arthritis  
+D. Psoriatic arthritis  
+**Answer:** D  
+
+**239.** What laboratory finding is commonly elevated in cases of systemic lupus erythematosus (SLE) that can affect the musculoskeletal system?  
+A. Complete blood count  
+B. Antinuclear antibodies (ANA)  
+C. Thyroid-stimulating hormone (TSH)  
+D. Liver function tests  
+**Answer:** B  
+
+**240.** Which symptom is often associated with osteomyelitis?  
+A. Muscle spasms  
+B. Persistent fever and chills  
+C. Increased range of motion  
+D. Joint stiffness  
+**Answer:** B  
+
+**241.** Which condition is characterized by the formation of bone in soft tissues?  
+A. Osteosarcoma  
+B. Fibrodysplasia ossificans progressiva  
+C. Osteogenesis imperfecta  
+D. Osteomyelitis  
+**Answer:** B  
+
+**242.** What is the primary symptom of joint inflammation?  
+A. Joint stiffness  
+B. Joint swelling  
+C. Increased range of motion  
+D. Muscle weakness  
+**Answer:** B  
+
+**243.** Which of the following conditions is characterized by inflammation of the joints?  
+A. Osteoarthritis  
+B. Rheumatoid arthritis  
+C. Osteopenia  
+D. Osteoporosis  
+**Answer:** B  
+
+**244.** What laboratory test is often elevated in inflammatory arthritis?  
+A. Hemoglobin  
+B. Creatinine  
+C. C-reactive protein (CRP)  
+D. Glucose  
+**Answer:** C  
+
+**245.** Which syndrome is characterized by the degeneration of cartilage in the joints?  
+A. Inflammatory arthritis  
+B. Osteoarthritis  
+C. Gout  
+D. Fibromyalgia  
+**Answer:** B  
+
+**246.** In which condition is osteopenia commonly found?  
+A. Osteoporosis  
+B. Rheumatoid arthritis  
+C. Osteomalacia  
+D. Paget's disease  
+**Answer:** A  
+
+**247.** Which of the following is a common symptom of bursitis?  
+A. Severe joint pain  
+B. Pain and swelling over the affected bursa  
+C. Chronic muscle spasms  
+D. Fever  
+**Answer:** B  
+
+**248.** What is the main characteristic of degenerative joint disease?  
+A. Inflammation of synovial membrane  
+B. Cartilage breakdown  
+C. Fluid accumulation in joints  
+D. Bone erosion  
+**Answer:** B  
+
+**249.** Which imaging study is most useful in diagnosing osteoarthritis?  
+A. Ultrasound  
+B. MRI  
+C. X-ray  
+D. CT scan  
+**Answer:** C  
+
+**250.** What is a common physical examination finding in rheumatoid arthritis?  
+A. Decreased range of motion  
+B. Swelling of the MCP joints  
+C. Tenderness over the lumbar spine  
+D. Heberden's nodes  
+**Answer:** B  
+
+**251.** Which syndrome is characterized by widespread muscle pain and fatigue?  
+A. Osteoarthritis  
+B. Rheumatoid arthritis  
+C. Fibromyalgia  
+D. Gout  
+**Answer:** C  
+
+**252.** What is a common symptom of tendinitis?  
+A. Joint swelling  
+B. Sharp pain near the joint during movement  
+C. Numbness and tingling  
+D. Fever  
+**Answer:** B  
+
+**253.** Which syndrome is associated with diffuse inflammation of connective tissue?  
+A. Scleroderma  
+B. Osteoarthritis  
+C. Gout  
+D. Psoriatic arthritis  
+**Answer:** A  
+
+**254.** What is the most common cause of joint inflammation?  
+A. Infection  
+B. Trauma  
+C. Autoimmune diseases  
+D. Osteoarthritis  
+**Answer:** C  
+
+**255.** Which symptom is characteristic of osteopenia?  
+A. Pain in the joints  
+B. Increased risk of fractures  
+C. Joint stiffness  
+D. Warmth in the joints  
+**Answer:** B  
+
+**256.** What type of joint is affected in osteoarthritis?  
+A. Synovial joints  
+B. Cartilaginous joints  
+C. Fibrous joints  
+D. All types of joints  
+**Answer:** A  
+
+**257.** Which of the following is a common sign of inflammatory muscle disease?  
+A. Muscle weakness  
+B. Joint hypermobility  
+C. Decreased muscle mass  
+D. Increased muscle tone  
+**Answer:** A  
+
+**258.** Which condition is characterized by soft tissue swelling around a joint?  
+A. Osteoarthritis  
+B. Gout  
+C. Bursitis  
+D. Tendinitis  
+**Answer:** C  
+
+**259.** What is a typical feature of osteoarthritis on physical examination?  
+A. Hot and swollen joints  
+B. Creptius during joint movement  
+C. Systemic symptoms like fever  
+D. Warmth over affected joints  
+**Answer:** B  
+
+**260.** Which syndrome involves inflammation and damage to the connective tissue?  
+A. Osteoarthritis  
+B. Systemic lupus erythematosus (SLE)  
+C. Osteopenia  
+D. Gout  
+**Answer:** B  
+
+**261.** What is a classic sign of a herniated disc affecting the lower back?  
+A. Localized swelling  
+B. Sciatica  
+C. Fever  
+D. Bone tenderness  
+**Answer:** B  
+
+**262.** Which of the following is a primary feature of rheumatoid arthritis?  
+A. Asymmetrical joint involvement  
+B. Involvement of the small joints  
+C. Isolated joint pain  
+D. Morning stiffness that lasts less than 30 minutes  
+**Answer:** B  
+
+**263.** What is a common diagnostic tool for evaluating joint inflammation?  
+A. X-ray  
+B. MRI  
+C. Blood tests  
+D. All of the above  
+**Answer:** D  
+
+**264.** What is the primary symptom of a rotator cuff tear?  
+A. Neck pain  
+B. Shoulder pain and weakness  
+C. Elbow pain  
+D. Wrist pain  
+**Answer:** B  
+
+**265.** Which syndrome is characterized by chronic pain and tenderness in specific areas?  
+A. Osteoarthritis  
+B. Fibromyalgia  
+C. Gout  
+D. Osteoporosis  
+**Answer:** B  
+
+**266.** What symptom might suggest cholecystitis in the context of musculoskeletal disease?  
+A. Shoulder pain  
+B. Hip pain  
+C. Wrist pain  
+D. Knee pain  
+**Answer:** A  
+
+**267.** What type of inflammation is typically seen in rheumatoid arthritis?  
+A. Serous  
+B. Fibrinous  
+C. Purulent  
+D. Synovial  
+**Answer:** D  
+
+**268.** Which condition is characterized by pain and weakness in the proximal muscles?  
+A. Tendinitis  
+B. Fibromyalgia  
+C. Polymyositis  
+D. Osteoarthritis  
+**Answer:** C  
+
+**269.** What finding is typically associated with osteoarthritis on an X-ray?  
+A. Joint effusion  
+B. Osteophytes  
+C. Soft tissue swelling  
+D. Bone marrow edema  
+**Answer:** B  
+
+**270.** Which of the following is a feature of synovitis?  
+A. Muscle wasting  
+B. Pain and swelling of joints  
+C. Localized tenderness over muscles  
+D. Bone fragility  
+**Answer:** B  
+
+**271.** Which condition is characterized by the formation of new bone in soft tissues?  
+A. Osteoarthritis  
+B. Fibrodysplasia ossificans progressiva  
+C. Osteoporosis  
+D. Rheumatoid arthritis  
+**Answer:** B  
+
+**272.** What is the typical age of onset for osteoarthritis?  
+A. Childhood  
+B. Early adulthood  
+C. Middle age and older  
+D. Any age  
+**Answer:** C  
+
+**273.** What is the primary inflammatory cell type found in rheumatoid arthritis?  
+A. Neutrophils  
+B. Lymphocytes  
+C. Eosinophils  
+D. Macrophages  
+**Answer:** B  
+
+**274.** Which of the following conditions is characterized by gout attacks?  
+A. Hyperuricemia  
+B. Hypercalcemia  
+C. Hypophosphatemia  
+D. Hypocalcemia  
+**Answer:** A  
+
+**275.** What is the main risk factor for the development of osteopenia?  
+A. Smoking  
+B. Excessive exercise  
+C. Aging  
+D. High protein diet  
+**Answer:** C  
+
+**276.** A 42-year-old woman presents with galactorrhea and amenorrhea. On examination, there is normal thyroid and no visual loss. Which drug treats her condition?  
+A. Octreotide  
+B. Cabergoline  
+C. Methimazole  
+D. Spironolactone  
+**Answer:** B  
+
+**277.** What type of arthritis is characterized by a rapid onset and severe pain?  
+A. Osteoarthritis  
+B. Gout  
+C. Rheumatoid arthritis  
+D. Psoriatic arthritis  
+**Answer:** B  
+
+**278.** Which syndrome is characterized by morning stiffness lasting more than one hour?  
+A. Osteoarthritis  
+B. Rheumatoid arthritis  
+C. Tendinitis  
+D. Bursitis  
+**Answer:** B  
+
+**279.** Which of the following is a common complication of rheumatoid arthritis?  
+A. Osteoporosis  
+B. Osteoarthritis  
+C. Fibromyalgia  
+D. Gout  
+**Answer:** A  
+
+**280.** What is the typical management approach for muscle strains?  
+A. Surgical intervention  
+B. Rest, ice, compression, and elevation (RICE)  
+C. Prolonged immobilization  
+D. Immediate physical therapy  
+**Answer:** B  
+
+**281.** What is a potential side effect of long-term corticosteroid use in arthritis patients?  
+A. Weight loss  
+B. Osteoporosis  
+C. Decreased appetite  
+D. Increased muscle mass  
+**Answer:** B  
+
+**282.** What type of imaging is most sensitive for detecting early joint inflammation?  
+A. X-ray  
+B. Ultrasound  
+C. MRI  
+D. CT scan  
+**Answer:** C  
+
+**283.** Which of the following factors is NOT a risk for developing osteoarthritis?  
+A. Age  
+B. Gender  
+C. Regular exercise  
+D. Joint injuries  
+**Answer:** C  
+
+**284.** A 62-year-old man presents with bone pain and proximal muscle weakness. On examination, he has waddling gait. Which biochemical finding supports osteomalacia?  
+A. High calcium  
+B. Low phosphate, high alkaline phosphatase  
+C. High phosphate, normal ALP  
+D. Normal calcium and phosphate  
+**Answer:** B  
+
+**285.** What is the common term for the symptoms of morning stiffness and swelling in the joints?  
+A. Rest pain  
+B. Gelling  
+C. Joint effusion  
+D. Synovitis  
+**Answer:** B  
+
+**286.** Which condition can lead to an increased incidence of fractures due to decreased bone density?  
+A. Osteoarthritis  
+B. Osteoporosis  
+C. Rheumatoid arthritis  
+D. Gout  
+**Answer:** B  
+
+**287.** What is a classic sign of acute gout attack?  
+A. Swelling and redness at the metatarsophalangeal joint  
+B. Chronic joint pain  
+C. Morning stiffness  
+D. Muscle weakness  
+**Answer:** A  
+
+**288.** Which condition is characterized by joint inflammation associated with skin lesions?  
+A. Osteoarthritis  
+B. Psoriatic arthritis  
+C. Gout  
+D. Reactive arthritis  
+**Answer:** B  
+
+**289.** What is the main purpose of physical therapy in treating joint disorders?  
+A. Pain relief  
+B. Increase mobility and strengthen muscles  
+C. Surgical intervention  
+D. Weight loss  
+**Answer:** B  
+
+**290.** What type of muscle inflammation is often associated with systemic conditions such as lupus?  
+A. Tendinitis  
+B. Myositis  
+C. Fibromyalgia  
+D. Osteoarthritis  
+**Answer:** B  
+
+**291.** Which condition is characterized by inflammation of the lining of the joints?  
+A. Gout  
+B. Osteoarthritis  
+C. Rheumatoid arthritis  
+D. Bursitis  
+**Answer:** C  
+
+**292.** What common dietary factor can contribute to gout?  
+A. Low-fat dairy  
+B. Processed foods high in purines  
+C. Whole grains  
+D. Fruits and vegetables  
+**Answer:** B  
+
+**293.** Which of the following is a characteristic feature of polymyalgia rheumatica?  
+A. Low-grade fever and muscle stiffness  
+B. Bone pain  
+C. Joint effusion  
+D. Rash  
+**Answer:** A  
+
+**294.** Which condition involves an autoimmune attack on the joints and is systemic in nature?  
+A. Osteoarthritis  
+B. Rheumatoid arthritis  
+C. Gout  
+D. Bursitis  
+**Answer:** B  
+
+**295.** What lifestyle modification can help manage osteoarthritis symptoms?  
+A. Increased weight-bearing exercises  
+B. Weight loss and low-impact exercise  
+C. Avoiding all physical activity  
+D. High-impact sports  
+**Answer:** B  
+
+**296.** What laboratory marker is commonly elevated in osteopenia and osteoporosis?  
+A. Alkaline phosphatase  
+B. Calcium  
+C. Vitamin D  
+D. Phosphate  
+**Answer:** A  
+
+**297.** Which condition is characterized by localized bone pain due to stress fractures?  
+A. Osteoporosis  
+B. Osteomalacia  
+C. Paget's disease  
+D. Fibromyalgia  
+**Answer:** A  
+
+**298.** A 28-year-old man presents with hypertension and hypokalemia. There are no cushingoid features. Which examination clue suggests primary aldosteronism?  
+A. Generalized edema  
+B. Absence of orthostatic hypotension  
+C. Pigmentation of skin  
+D. Bradycardia  
+**Answer:** B  
+
+**299.** Which type of arthritis is most common in older adults?  
+A. Rheumatoid arthritis  
+B. Osteoarthritis  
+C. Gout  
+D. Psoriatic arthritis  
+**Answer:** B  
+
+**300.** What type of joint is primarily affected in psoriatic arthritis?  
+A. Hinge joints  
+B. Ball-and-socket joints  
+C. Axial joints  
+D. All types of joints  
+**Answer:** D  
+
+**301.** What is the primary treatment goal for inflammatory muscle disease?  
+A. Pain management  
+B. Immune modulation and symptom relief  
+C. Surgical intervention  
+D. Physiotherapy only  
+**Answer:** B  
+
+**302.** Which syndrome is commonly associated with chronic use of glucocorticoids?  
+A. Osteoporosis  
+B. Gout  
+C. Rheumatoid arthritis  
+D. Osteoarthritis  
+**Answer:** A  
+
+**303.** What is a characteristic finding in patients with osteoarthritis?  
+A. Erosion of joint margins  
+B. Joint space narrowing  
+C. Soft tissue swelling  
+D. All of the above  
+**Answer:** B  
+
+**304.** What is the hallmark symptom of tendinitis?  
+A. Numbness  
+B. Pain and swelling at the affected site  
+C. Joint stiffness  
+D. Muscle weakness  
+**Answer:** B  
+
+**305.** Which autoimmune condition is characterized by myalgia and arthralgia?  
+A. Osteoarthritis  
+B. Systemic lupus erythematosus  
+C. Fibromyalgia  
+D. Gout  
+**Answer:** B  
+
+**306.** What is the most common form of inflammatory arthritis?  
+A. Gout  
+B. Psoriatic arthritis  
+C. Rheumatoid arthritis  
+D. Reactive arthritis  
+**Answer:** C  
+
+**307.** Which of the following is NOT typically a feature of osteoarthritis?  
+A. Joint effusion  
+B. Osteophyte formation  
+C. Morning stiffness  
+D. Synovial inflammation  
+**Answer:** D  
+
+**308.** What type of exercise is recommended for individuals with osteopenia?  
+A. High-impact aerobic exercises  
+B. Resistance training  
+C. Avoidance of all physical activity  
+D. Only flexibility exercises  
+**Answer:** B  
+
+**309.** What condition is characterized by joint pain, fatigue, and morning stiffness?  
+A. Osteoarthritis  
+B. Rheumatoid arthritis  
+C. Tendinitis  
+D. Bursitis  
+**Answer:** B  
+
+**310.** Which imaging technique is most useful for assessing soft tissue inflammation around joints?  
+A. X-ray  
+B. MRI  
+C. CT scan  
+D. Ultrasound  
+**Answer:** B  
+
+**311.** What type of arthritis is associated with HLA-B27 antigen?  
+A. Osteoarthritis  
+B. Rheumatoid arthritis  
+C. Ankylosing spondylitis  
+D. Psoriatic arthritis  
+**Answer:** C  
+
+**312.** Which of the following is an inflammatory condition affecting the tendons?  
+A. Tendinitis  
+B. Osteoarthritis  
+C. Osteoporosis  
+D. Bursitis  
+**Answer:** A  
+
+**313.** A 35-year-old woman presents with fatigue and cold intolerance after delivery. On examination, she has pallor and absent lactation. Which test confirms Sheehan’s syndrome?  
+A. Low cortisol, low ACTH  
+B. Low cortisol, high ACTH  
+C. High prolactin  
+D. High TSH  
+**Answer:** A  
+
+**314.** Which condition may lead to secondary osteopenia?  
+A. Osteoarthritis  
+B. Rheumatoid arthritis  
+C. Osteomalacia  
+D. All of the above  
+**Answer:** D  
+
+**315.** What laboratory test is often elevated in inflammatory arthritis?  
+A. Erythrocyte sedimentation rate (ESR)  
+B. Complete blood count (CBC)  
+C. Blood urea nitrogen (BUN)  
+D. Creatinine  
+**Answer:** A  
+
+**316.** What is a common side effect of prolonged NSAID use in arthritis patients?  
+A. Kidney damage  
+B. Weight gain  
+C. Hair loss  
+D. Skin rash  
+**Answer:** A  
+
+**317.** Which of the following conditions is characterized by widespread musculoskeletal pain?  
+A. Osteoarthritis  
+B. Fibromyalgia  
+C. Rheumatoid arthritis  
+D. Gout  
+**Answer:** B  
+
+**318.** What is a common complication of joint inflammation?  
+A. Tendon rupture  
+B. Muscle atrophy  
+C. Joint deformity  
+D. All of the above  
+**Answer:** D  
+
+**319.** Which of the following supplements is commonly recommended for joint health?  
+A. Omega-3 fatty acids  
+B. Vitamin K  
+C. Vitamin C  
+D. Folic acid  
+**Answer:** A  
+
+**320.** What is the main goal of rehabilitation in joint disorders?  
+A. Prevent surgery  
+B. Relieve pain  
+C. Improve function and quality of life  
+D. Increase inflammation  
+**Answer:** C  
+
+**321.** Which of the following is a common sign of tendinopathy?  
+A. Limited range of motion  
+B. Joint swelling  
+C. Crepitus  
+D. Muscle atrophy  
+**Answer:** A  
+
+**322.** What is the most common inflammatory myopathy?  
+A. Dermatomyositis  
+B. Polymyositis  
+C. Inclusion body myositis  
+D. Myasthenia gravis  
+**Answer:** B  
+
+**323.** What is a hallmark symptom of fibromyalgia?  
+A. Morning stiffness  
+B. Widespread pain  
+C. Joint swelling  
+D. Muscle weakness  
+**Answer:** B  
+
+**324.** Which of the following is NOT a common risk factor for osteoporosis?  
+A. Smoking  
+B. Female gender  
+C. High calcium intake  
+D. Age  
+**Answer:** C  
+
+**325.** What is the primary mechanism of action of glucocorticoids in treating joint inflammation?  
+A. Inhibiting cytokine production  
+B. Reducing synovial fluid production  
+C. Increasing blood flow to the joint  
+D. Promoting bone formation  
+**Answer:** A  
+
+**326.** What is a typical characteristic of degenerative joint disease?  
+A. Inflammatory infiltrates  
+B. Joint space narrowing  
+C. Osteophyte formation  
+D. Both B and C  
+**Answer:** D  
+
+**327.** What is a hallmark symptom of fibromyalgia?  
+A. Morning stiffness  
+B. Widespread pain  
+C. Joint swelling  
+D. Muscle weakness  
+**Answer:** B  
+
+**328.** Which condition is associated with diffuse connective tissue inflammation?  
+A. Gout  
+B. Systemic lupus erythematosus  
+C. Osteoarthritis  
+D. Psoriatic arthritis  
+**Answer:** B  
+
+**329.** Which of the following is a key clinical feature of rheumatoid arthritis?  
+A. Asymmetrical joint involvement  
+B. Morning stiffness  
+C. Osteophyte formation  
+D. Acute onset  
+**Answer:** B  
+
+**330.** What is a common diagnostic tool for assessing joint effusions?  
+A. MRI  
+B. X-ray  
+C. Ultrasound  
+D. CT scan  
+**Answer:** C  
+
+**331.** What type of muscle condition is characterized by inflammation and weakness?  
+A. Tendinitis  
+B. Myopathy  
+C. Bursitis  
+D. Osteoarthritis  
+**Answer:** B  
+
+**332.** Which dietary factor can increase the risk of gout?  
+A. Low-fat dairy  
+B. Alcohol consumption  
+C. Fresh vegetables  
+D. Whole grains  
+**Answer:** B  
+
+**333.** What is the best initial treatment for inflammatory arthritis?  
+A. Surgery  
+B. Disease-modifying anti-rheumatic drugs (DMARDs)  
+C. Corticosteroids  
+D. Non-steroidal anti-inflammatory drugs (NSAIDs)  
+**Answer:** D  
+
+**334.** What condition is characterized by bone pain and tenderness due to vitamin D deficiency?  
+A. Osteoporosis  
+B. Osteomalacia  
+C. Paget's disease  
+D. Fibromyalgia  
+**Answer:** B  
+
+**335.** During inspection of a patient's hands, you notice ulnar deviation and subluxation at the metacarpophalangeal joints. Which maneuver best assesses the functional impact of this deformity?  
+A. Phalen’s test  
+B. Grip strength test  
+C. Prayer sign  
+D. Gaenslen’s test  
+**Answer:** B  
+
+**336.** A patient with long-standing rheumatoid arthritis presents with a firm, non-tender nodule over the olecranon. What feature best distinguishes this lesion clinically from a tophus?  
+A. Location  
+B. Tenderness  
+C. Size  
+D. Presence of chalky discharge  
+**Answer:** D  
+
+**337.** The “prayer sign” (inability to approximate palmar surfaces when pressing hands together) most likely indicates:  
+A. Dupuytren’s contracture  
+B. Diabetic cheiroarthropathy  
+C. Carpal tunnel syndrome  
+D. Flexor tendon rupture  
+**Answer:** B  
+
+**338.** Which clinical feature best differentiates psoriatic arthritis from rheumatoid arthritis on hand examination?  
+A. Boutonnière deformity  
+B. Swan-neck deformity  
+C. Pencil-in-cup deformity  
+D. Z-thumb deformity  
+**Answer:** C  
+
+**339.** The presence of tenderness at the greater trochanter without limitation of hip motion suggests:  
+A. Coxitis  
+B. Trochanteric bursitis  
+C. Femoral head necrosis  
+D. Iliopsoas tendinitis  
+**Answer:** B  
+
+**340.** Which of the following joint findings is most characteristic of osteoarthritis rather than rheumatoid arthritis?  
+A. Morning stiffness lasting >1 hour  
+B. Symmetrical small joint involvement  
+C. Heberden’s and Bouchard’s nodes  
+D. Swan-neck deformities  
+**Answer:** C  
+
+**341.** In ankylosing spondylitis, limitation of lumbar spine movement is best assessed by:  
+A. Straight leg raising test  
+B. Schober’s test  
+C. Thomas test  
+D. Lasegue’s sign  
+**Answer:** B  
+
+**342.** A 25-year-old man presents with heel pain and morning stiffness. Tenderness is elicited at the insertion of the Achilles tendon. The most likely underlying process is:  
+A. Enthestits  
+B. Synovitis  
+C. Tenosynovitis  
+D. Bursitis  
+**Answer:** A  
+
+**343.** Which physical finding suggests vasculitic involvement in a patient with rheumatoid arthritis?  
+A. Swan-neck deformity  
+B. Nodules on elbows  
+C. Livedo reticularis  
+D. Z deformity of the thumb  
+**Answer:** C  
+
+**344.** A patient has difficulty making a fist due to tendon rupture. Which tendon is most commonly ruptured in rheumatoid arthritis?  
+A. Flexor pollicis longus  
+B. Extensor digiti minimi  
+C. Extensor pollicis longus  
+D. Extensor carpi radialis longus  
+**Answer:** C  
+
+**345.** Which maneuver is most appropriate to assess the function of the temporomandibular joint in a patient with suspected rheumatoid arthritis?  
+A. Palpate the joint during mouth opening  
+B. Measure inter-incisor distance  
+C. Percuss over the joint  
+D. Observe tongue deviation  
+**Answer:** B  
+
+**346.** On examination, a patient with systemic lupus erythematosus has reducible joint deformities without erosions. This is most consistent with:  
+A. Osteoarthritis  
+B. Jaccoud’s arthropathy  
+C. Psoriatic arthritis  
+D. Rheumatoid arthritis  
+**Answer:** B  
+
+**347.** A patient with chronic gout presents with joint stiffness and visible nodules on ear helices. What is the most significant clinical implication of these findings?  
+A. Impending renal involvement  
+B. Secondary osteoarthritis  
+C. Tophi formation with joint destruction  
+D. Rheumatoid overlap syndrome  
+**Answer:** C  
+
+**348.** Which of the following physical signs indicates early synovitis on palpation?  
+A. Crepitus  
+B. Fluctuation and tenderness  
+C. Bony enlargement  
+D. Deformity  
+**Answer:** B  
+
+**349.** The "chair test" (asking a patient to stand from a chair without using arms) is most useful in assessing:  
+A. Quadriceps strength in osteoarthritis  
+B. Hip flexion deformity  
+C. Proximal muscle weakness in polymyositis  
+D. Sciatica  
+**Answer:** C  
+
+**350.** During examination of the hands in rheumatoid arthritis, the “Z-thumb” deformity consists of:  
+A. Flexion at the MCP and extension at IP joint  
+B. Extension at MCP and flexion at IP joint  
+C. Flexion at both MCP and IP joints  
+D. Ulnar deviation at MCP and radial deviation at wrist  
+**Answer:** A  
+
+**351.** Which joint is most characteristically spared in rheumatoid arthritis?  
+A. Wrist  
+B. PIP  
+C. DIP  
+D. MCP  
+**Answer:** C  
+
+**352.** The earliest clinical sign of synovitis in rheumatoid arthritis is:  
+A. Joint deformity  
+B. Bony enlargement  
+C. Boggy swelling and tenderness  
+D. Crepitus  
+**Answer:** C  
+
+**353.** A 24-year-old man with back pain and stiffness is examined. Schober’s test shows an increase of 2 cm. Interpretation?  
+A. Normal lumbar mobility  
+B. Mild restriction  
+C. Moderate restriction  
+D. Severe restriction  
+**Answer:** B  
+
+**354.** Which of the following is a characteristic feature of psoriatic arthritis on hand inspection?  
+A. Heberden’s nodes  
+B. Swan-neck deformity  
+C. Dactylitis (“sausage digit”)  
+D. Ulnar deviation  
+**Answer:** C  
+
+**355.** On examination, firm, non-tender nodules are found over the extensor surfaces of the elbows in a patient with RA. What are these?  
+A. Tophi  
+B. Gouty nodules  
+C. Rheumatoid nodules  
+D. Lipomas  
+**Answer:** C  
+
+**356.** The Beighton score is used to assess:  
+A. Synovial inflammation  
+B. Ligamentous laxity  
+C. Enthestits  
+D. Myopathy  
+**Answer:** B  
+
+**357.** Which test assesses sacroiliac joint tenderness?  
+A. FABER (Patrick’s) test  
+B. Trendelenburg test  
+C. Gaenslen’s test  
+D. Both A and C  
+**Answer:** D  
+
+**358.** A patient with rheumatoid arthritis has wrist pain and tingling in the first three digits. Which clinical test confirms the suspected complication?  
+A. Tinel’s sign  
+B. Finkelstein test  
+C. Allen’s test  
+D. Both A and C  
+**Answer:** A  
+
+**359.** Which hand deformity results from rupture of the central slip of the extensor tendon?  
+A. Swan-neck deformity  
+B. Boutonnière deformity  
+C. Mallet finger  
+D. Hitchhiker’s thumb  
+**Answer:** B  
+
+**360.** The “chair rise test” is particularly useful for evaluating:  
+A. Proximal muscle weakness  
+B. Knee instability  
+C. Hip contracture  
+D. Quadriceps tear  
+**Answer:** A  
+
+**361.** A patient with SLE demonstrates ulnar deviation and reducible deformities without erosions on imaging. The likely diagnosis is:  
+A. Rheumatoid arthritis  
+B. Jaccoud’s arthropathy  
+C. Osteoarthritis  
+D. Psoriatic arthritis  
+**Answer:** B  
+
+**362.** Which sign is best used to detect effusion in the knee joint?  
+A. Lachman test  
+B. Patellar tap test  
+C. McMurray’s test  
+D. Apley’s test  
+**Answer:** B  
+
+**363.** A patient with chronic back pain has reduced chest expansion. What is the normal expected difference between inspiration and expiration?  
+A. 1–2 cm  
+B. 2–5 cm  
+C. 5–10 cm  
+D. 10–15 cm  
+**Answer:** B  
+
+**364.** The presence of "gelling phenomenon" refers to:  
+A. Pain during movement  
+B. Stiffness after rest improving with activity  
+C. Constant stiffness throughout the day  
+D. Pain at rest relieved by exercise  
+**Answer:** B  
+
+**365.** Tenderness over lateral epicondyle, pain on wrist extension against resistance—indicates:  
+A. Golfer’s elbow  
+B. Tennis elbow  
+C. De Quervain’s tenosynovitis  
+D. Bicipital tendinitis  
+**Answer:** B  
+
+**366.** Which examination finding is least consistent with systemic sclerosis?  
+A. Sclerodactyly  
+B. Raynaud’s phenomenon  
+C. Digital pitting scars  
+D. Subcutaneous nodules  
+**Answer:** D  
+
+**367.** In gout, tophi are most commonly located at:  
+A. PIP joints  
+B. MCP joints  
+C. Olecranon bursa and ear helix  
+D. Wrist and shoulder  
+**Answer:** C  
+
+**368.** In rheumatoid arthritis, which muscle is commonly involved leading to rotator cuff pain?  
+A. Subscapularis  
+B. Supraspinatus  
+C. Infraspinatus  
+D. Teres minor  
+**Answer:** B  
+
+**369.** A patient with long-standing RA develops wrist drop. The most likely cause is:  
+A. Median nerve compression  
+B. Ulnar nerve entrapment  
+C. Radial nerve neuropathy  
+D. Tendon rupture  
+**Answer:** C  
+
+**370.** The “squeeze test” of the MTP joints helps detect:  
+A. Bony hypertrophy  
+B. Synovitis  
+C. Ligament laxity  
+D. Bursitis  
+**Answer:** B  
+
+**371.** The “scratch test” on the chest wall helps assess:  
+A. Pain threshold  
+B. Costovertebral mobility  
+C. Sensory loss  
+D. Pleural effusion  
+**Answer:** B  
+
+**372.** A positive “prayer sign” in a patient with thickened skin over hands suggests:  
+A. Dupuytren’s contracture  
+B. Diabetic cheiroarthropathy  
+C. Scleroderma  
+D. Psoriatic arthritis  
+**Answer:** C  
+
+**373.** In SLE, the presence of non-tender painless oral ulcers is best classified as:  
+A. Vasculitic lesion  
+B. Mucocutaneous manifestation  
+C. Secondary infection  
+D. Drug-induced ulceration  
+**Answer:** B  
+
+**374.** In dermatomyositis, which finding best correlates with disease activity on physical exam?  
+A. Heliotrope rash  
+B. Gottron’s papules  
+C. Proximal muscle weakness  
+D. Mechanic’s hands  
+**Answer:** C  
+
+**375.** A 42-year-old woman presents with symmetrical swelling of the MCP and PIP joints, morning stiffness >1 hour, and positive squeeze test. Which examination finding supports an early rheumatoid arthritis diagnosis?  
+A. Heberden’s nodes  
+B. Bony creptus  
+C. Boggy synovial swelling  
+D. Dactylitis  
+**Answer:** C  
+
+**376.** A 29-year-old man complains of lower back stiffness and pain improving with activity. Schober’s test increases from 10 to 12.5 cm. Which conclusion is most accurate?  
+A. Normal lumbar flexion  
+B. Mild restriction consistent with early ankylosing spondylitis  
+C. Moderate restriction  
+D. Severe restriction  
+**Answer:** B  
+
+**377.** A 55-year-old man with chronic kidney disease presents with firm nodules over the ear helix and elbows. The nodules exude chalky material. Which finding on joint exam would support chronic tophaceous gout?  
+A. Swan-neck deformity  
+B. Reducible ulnar deviation  
+C. Limitation of motion with subcutaneous tophi  
+D. Non-tender nodules over MCPs  
+**Answer:** C  
+
+**378.** A 32-year-old man with psoriasis presents with painful swelling of his second toe. What examination finding best defines this lesion?  
+A. Fusiform swelling of DIP joint  
+B. Diffuse swelling of entire digit (dactylitis)  
+C. Boggy MCP swelling  
+D. Ulnar deviation  
+**Answer:** B  
+
+**379.** A 45-year-old woman with SLE has hand deformities that are correctable on manipulation, without erosions on X-ray. Which is the most likely diagnosis?  
+A. Rheumatoid arthritis  
+B. Jaccoud’s arthropathy  
+C. Osteoarthritis  
+D. Mixed connective tissue disease  
+**Answer:** B  
+
+**380.** A 60-year-old man with knee pain shows a positive patellar tap and fluctuant swelling. Which clinical interpretation is correct?  
+A. Meniscal injury  
+B. Joint effusion due to synovitis  
+C. Baker’s cyst  
+D. Quadriceps tear  
+**Answer:** B  
+
+**381.** A 26-year-old man reports heel pain and morning stiffness. Tenderness is elicited at the Achilles tendon insertion. This finding suggests:  
+A. Enthestits  
+B. Synovitis  
+C. Bursitis  
+D. Tendon rupture  
+**Answer:** A  
+
+**382.** A 38-year-old woman with long-standing RA presents with wrist drop. Which clinical finding supports the diagnosis of radial nerve involvement?  
+A. Loss of thumb abduction  
+B. Weak wrist extension  
+C. Sensory loss over thenar eminence  
+D. Loss of finger flexion  
+**Answer:** B  
+
+**383.** A 49-year-old man presents with chronic shoulder pain and limitation of abduction. Which examination maneuver best detects supraspinatus tendinitis in RA?  
+A. Lift-off test  
+B. Drop arm test  
+C. Hawkins-Kennedy test  
+D. Speed’s test  
+**Answer:** B  
+
+**384.** A 30-year-old female with polyarthralgia reports morning stiffness >1 hour. On exam: MCP and PIP tenderness, no swelling. Next best clinical maneuver to confirm early synovitis?  
+A. Ballottement test  
+B. MCP squeeze test  
+C. Tinel’s test  
+D. Phalen’s test  
+**Answer:** B  
+
+**385.** A 35-year-old woman has difficulty standing from a chair and combing hair. Which physical sign supports polymyositis?  
+A. Distal muscle weakness  
+B. Proximal symmetric weakness  
+C. Asymmetric weakness  
+D. Fatigable weakness  
+**Answer:** B  
+
+**386.** A 45-year-old man with psoriasis has tender swelling over DIP joints and nail pitting. Which finding supports the diagnosis over osteoarthritis?  
+A. Heberden’s nodes  
+B. Dactylitis  
+C. Crepitus  
+D. Reduced grip strength  
+**Answer:** B  
+
+**387.** A 60-year-old man with chronic knee pain reports brief morning stiffness, bony swelling, and crepitus. Which exam finding differentiates OA from RA?  
+A. Effusion  
+B. Bony enlargement  
+C. Warmth  
+D. Boggy swelling  
+**Answer:** B  
+
+**388.** A 37-year-old woman has tight skin on fingers, digital ulcers, and limited mouth opening. Which test best assesses oral aperture restriction?  
+A. Prayer sign  
+B. Inter-incisor distance  
+C. Beighton score  
+D. Nailfold capillaroscopy  
+**Answer:** B  
+
+**389.** A 25-year-old man presents with low back pain and alternating buttock pain. FABER test elicits sacroiliac joint tenderness. This is characteristic of:  
+A. Mechanical back pain  
+B. Axial spondyloarthritis  
+C. Disc herniation  
+D. Spinal stenosis  
+**Answer:** B  
+
+**390.** A 55-year-old woman with long-standing RA presents with finger deformities. Which deformity results from volar subluxation of the MCP joint and ulnar deviation?  
+A. Z-thumb  
+B. Boutonnière  
+C. Swan-neck  
+D. Ulnar drift  
+**Answer:** D  
+
+**391.** A 40-year-old man presents with pain and tenderness along the lateral epicondyle, worsened by resisted wrist extension. Diagnosis?  
+A. Golfer’s elbow  
+B. Tennis elbow  
+C. Bicipital tendinitis  
+D. Olecranon bursitis  
+**Answer:** B  
+
+**392.** A 33-year-old woman with Raynaud’s phenomenon and digital pitting scars presents with thickened skin on the fingers. Which sign indicates systemic sclerosis rather than lupus?  
+A. Oral ulcers  
+B. Sclerodactyly  
+C. Malar rash  
+D. Photosensitivity  
+**Answer:** B  
+
+**393.** A 48-year-old woman with RA reports numbness in her thumb, index, and middle fingers. Phalen’s test reproduces symptoms. Diagnosis?  
+A. Cervical radiculopathy  
+B. Carpal tunnel syndrome  
+C. Cubital tunnel syndrome  
+D. Thoracic outlet syndrome  
+**Answer:** B  
+
+**394.** A 65-year-old man has bony swelling at DIP and PIP joints. Pain worsens with movement but not at rest. Most likely diagnosis:  
+A. Rheumatoid arthritis  
+B. Psoriatic arthritis  
+C. Osteoarthritis  
+D. Reactive arthritis  
+**Answer:** C  
+
+**395.** A 40-year-old man with chronic gout presents with limited joint motion and visible white nodules. Which lab finding correlates with these signs?  
+A. Low uric acid  
+B. High uric acid with erosive damage  
+C. Normal uric acid and negative crystals  
+D. Positive ANA  
+**Answer:** B  
+
+**396.** A 23-year-old man with HLA-B27 positivity presents with reduced chest expansion (<2 cm). What additional finding supports ankylosing spondylitis?  
+A. Asymmetric oligoarthritis  
+B. Enthestits at Achilles tendon  
+C. Dactylitis  
+D. Erythema nodosum  
+**Answer:** B  
+
+**397.** A 54-year-old woman with proximal muscle weakness and erythematous rash over eyelids. Which examination confirms myopathy pattern?  
+A. Grip strength test  
+B. Chair rise test  
+C. Hand grip dynamometry  
+D. Phalen’s test  
+**Answer:** B  
+
+**398.** A 47-year-old woman presents with chronic wrist pain and visible tendon nodules. Which complication should be examined for next?  
+A. Extensor tendon rupture  
+B. Carpal tunnel syndrome  
+C. Ulnar drift  
+D. Rheumatoid nodule ulceration  
+**Answer:** A  
+
+**399.** A 50-year-old patient presents with symmetrical swelling of the hands and firm nodules on the forearms. Which systemic manifestation should be assessed clinically?  
+A. Hepatosplenomegaly  
+B. Digital ulcers  
+C. Peripheral neuropathy (mononeuritis multiplex)  
+D. Rash  
+**Answer:** C  
+
+**400.** A 42-year-old woman presents with morning stiffness lasting 2 hours and symmetrical swelling of MCP and PIP joints. On examination, she has tenderness and boggy swelling of both wrists. What additional physical finding would most strongly support the diagnosis of rheumatoid arthritis (RA)?  
+A. Heberden’s nodes  
+B. Z-deformity of the thumb  
+C. Squaring of the first CMC joint  
+D. Dactylitis of the fingers  
+**Answer:** B  
+
+**401.** A 55-year-old man presents with recurrent knee swelling. Examination reveals a large effusion, no erythema, and palpable firm nodules over the olecranon. What bedside test is most appropriate next?  
+A. Serum uric acid  
+B. Synovial fluid microscopy for crystals  
+C. ESR and CRP  
+D. Rheumatoid factor  
+**Answer:** B  
+
+**402.** A 28-year-old woman complains of dry eyes and mouth. On Schirmer’s test, tear production is reduced. Parotid gland enlargement is noted. What finding on musculoskeletal examination would you most expect?  
+A. Non-deforming arthralgia of small joints  
+B. Erosive synovitis  
+C. Dactylitis  
+D. Nail pitting  
+**Answer:** A  
+
+**403.** A 36-year-old man presents with back pain that improves with exercise. On examination, he has reduced chest expansion and a positive modified Schober’s test. What additional finding would strengthen the diagnosis of ankylosing spondylitis (AS)?  
+A. Symmetrical polyarthritis  
+B. Enthestits at the Achilles tendon  
+C. Malar rash  
+D. Ulnar deviation of fingers  
+**Answer:** B  
+
+**404.** A 60-year-old woman presents with shoulder and hip pain with marked morning stiffness but no true weakness. On examination, there is tenderness over the deltoids and gluteal muscles. ESR is 78 mm/hr. What is the most likely diagnosis?  
+A. Polymyositis  
+B. Polymyalgia rheumatica  
+C. Fibromyalgia  
+D. RA with muscle involvement  
+**Answer:** B  
+
+**405.** A 48-year-old man presents with chronic low back pain and alternating buttock pain. On examination, he has tenderness at the sacroiliac joints. What test is used to confirm this clinical suspicion?  
+A. FABER (Patrick’s) test  
+B. Lachman test  
+C. Tinel’s test  
+D. Spurling’s test  
+**Answer:** A  
+
+**406.** A 40-year-old woman presents with color changes of fingers in response to cold, joint pain, and skin thickening over fingers. What additional examination finding indicates systemic sclerosis?  
+A. Hyperextensible skin  
+B. Telangiectasia on the face  
+C. Subcutaneous nodules  
+D. Livedo reticularis  
+**Answer:** B  
+
+**407.** A 33-year-old woman presents with malar rash and joint pain. On examination, there is non-deforming arthritis of PIP joints. What test is most useful to confirm diagnosis?  
+A. Anti-CCP antibody  
+B. ANA  
+C. Anti-centromere antibody  
+D. Rheumatoid factor  
+**Answer:** B  
+
+**408.** A 58-year-old man presents with tender, warm, swollen first MTP joint. Examination reveals tophi at the ear helix. What is the gold standard for confirming diagnosis?  
+A. Dual-energy CT  
+B. Synovial fluid analysis showing negatively birefringent crystals  
+C. Serum urate level  
+D. Ultrasound  
+**Answer:** B  
+
+**409.** A 45-year-old woman has pain in her small hand joints and ulnar deviation. Rheumatoid nodules are present. What physical sign indicates tendon rupture?  
+A. Loss of active finger extension  
+B. Swan-neck deformity  
+C. Boutonnière deformity  
+D. MCP joint swelling  
+**Answer:** A  
+
+**410.** A 29-year-old man presents with dactylitis and nail pitting. On exam, he has asymmetric arthritis of the DIP joints. What is the most likely diagnosis?  
+A. Psoriatic arthritis  
+B. Reactive arthritis  
+C. Gout  
+D. Osteoarthritis  
+**Answer:** A  
+
+**411.** A 65-year-old woman presents with shoulder stiffness and proximal weakness. Muscle tenderness is noted. CK is markedly elevated. Which test confirms muscle inflammation?  
+A. Electromyography  
+B. MRI of shoulder  
+C. Muscle biopsy  
+D. ESR  
+**Answer:** C  
+
+**412.** A 32-year-old man presents with recurrent oral ulcers, genital ulcers, and knee arthritis. Eye exam shows anterior uveitis. What special test may be positive?  
+A. Pathergy test  
+B. Schirmer’s test  
+C. ANA test  
+D. RF  
+**Answer:** A  
+
+**413.** A 70-year-old man complains of jaw pain while chewing and scalp tenderness. On examination, temporal arteries are thickened. What immediate step is indicated?  
+A. Start high-dose corticosteroids  
+B. Order ultrasound first  
+C. Wait for biopsy confirmation  
+D. Refer to neurology  
+**Answer:** A  
+
+**414.** A 26-year-old woman presents with erythema nodosum and bilateral ankle arthritis. Chest exam shows reduced breath sounds. What additional finding would support sarcoidosis?  
+A. Uveitis  
+B. Oral ulcers  
+C. Nail pitting  
+D. Malar rash  
+**Answer:** A  
+
+**415.** A 48-year-old woman with long-standing RA presents with paresthesia in the hand, especially at night. What test confirms the suspected complication?  
+A. Phalen’s test  
+B. Tinel’s test  
+C. Both A and B  
+D. Finkelstein’s test  
+**Answer:** C  
+
+**416.** A 35-year-old man presents with knee pain and conjunctivitis 3 weeks after a diarrheal illness. On exam, he has Achilles tenderness. Diagnosis?  
+A. Reactive arthritis  
+B. Septic arthritis  
+C. RA  
+D. Psoriatic arthritis  
+**Answer:** A  
+
+**417.** A 40-year-old woman presents with hand stiffness and digital ulcers. Capillaroscopy reveals dilated and tortuous loops. What diagnosis does this support?  
+A. Systemic sclerosis  
+B. Dermatomyositis  
+C. Mixed connective tissue disease  
+D. SLE  
+**Answer:** A  
+
+**418.** A 50-year-old man with RA develops finger ischemia and ulcers. What vascular sign may be detected on examination?  
+A. Absent radial pulse  
+B. Digital infarcts with splinter hemorrhages  
+C. Bounding pulses  
+D. Elevated JVP  
+**Answer:** B  
+
+**419.** A 45-year-old man with chronic back pain has loss of lumbar lordosis. Which test best assesses spinal mobility?  
+A. Schober’s test  
+B. Straight-leg raise  
+C. Gaenslen’s test  
+D. FABER test  
+**Answer:** A  
+
+**420.** A 29-year-old woman with SLE presents with dyspnea. On exam, she has a pericardial rub. What is the most likely cardiac manifestation?  
+A. Pericarditis  
+B. Endocarditis  
+C. Cardiomyopathy  
+D. Conduction block  
+**Answer:** A  
+
+**421.** A 38-year-old woman presents with knee swelling and a palpable popliteal mass. What does this finding suggest?  
+A. Baker’s cyst  
+B. Lipoma  
+C. Synovial sarcoma  
+D. Deep vein thrombosis  
+**Answer:** A  
+
+**422.** A 60-year-old woman presents with widespread pain and fatigue. On examination, there are 12 tender points. Labs are normal. Diagnosis?  
+A. Fibromyalgia  
+B. PMR  
+C. Hypothyroidism  
+D. Osteoarthritis  
+**Answer:** A  
+
+**423.** A 33-year-old man presents with heel pain and tenderness at the Achilles insertion. No joint swelling is found. What group of diseases is this most consistent with?  
+A. Spondyloarthropathies  
+B. Connective tissue diseases  
+C. Vasculitides  
+D. Crystal arthropathies  
+**Answer:** A  
+
+**424.** A 50-year-old man with long-standing RA presents with cough and dyspnea. Crackles are heard bilaterally. What examination sign suggests extra-articular disease progression?  
+A. Clubbing  
+B. Livedo reticularis  
+C. Palmar erythema  
+D. Uveitis  
+**Answer:** A  
+
+**425.** A 43-year-old woman presents with diffuse hand swelling described as “puffy fingers.” On examination, the skin is tight and shiny. Nailfold capillaroscopy reveals dilated capillary loops. What is the earliest clinical sign of systemic sclerosis in this patient?  
+A. Sclerodactyly  
+B. Raynaud’s phenomenon  
+C. Telangiectasia  
+D. Digital ulcers  
+**Answer:** B  
+
+**426.** A 55-year-old man presents with painful elbows and hands. Examination reveals firm, subcutaneous nodules over the olecranon and extensor forearms. Which finding would help differentiate gouty tophi from rheumatoid nodules?  
+A. Mobile consistency  
+B. Presence of central chalky material  
+C. Tenderness on palpation  
+D. Overlying erythema  
+**Answer:** B  
+
+**427.** A 35-year-old man presents with pain and swelling of the right knee for 3 weeks following a genital infection. Examination shows effusion and enthestits at the Achilles tendon. Which ocular finding supports the diagnosis?  
+A. Dry eyes  
+B. Episcleritis  
+C. Iritis  
+D. Cataract  
+**Answer:** C  
+
+**428.** A 28-year-old woman presents with intermittent swelling of her fingers, morning stiffness, and puffy hands. Examination reveals mild synovitis of MCP joints and Gottron’s papules. Which additional system should be examined carefully?  
+A. Cardiovascular  
+B. Muscular  
+C. Respiratory  
+D. Neurological  
+**Answer:** B  
+
+**429.** A 62-year-old man presents with pain in both shoulders and hips, associated with marked morning stiffness. There is no true weakness. Temporal arteries are normal. Which finding would exclude polymyalgia rheumatica?  
+A. ESR > 40 mm/hr  
+B. Normal muscle strength  
+C. CK elevation  
+D. Shoulder tenderness  
+**Answer:** C  
+
+**430.** A 26-year-old man complains of heel pain and morning stiffness. He has tenderness over the plantar fascia insertion. On back examination, Schober’s test shows <5 cm increase. Which of the following is most characteristic?  
+A. Symmetrical small joint arthritis  
+B. Seronegative spondyloarthritis  
+C. Erosive arthritis with nodules  
+D. Non-inflammatory mechanical back pain  
+**Answer:** B  
+
+**431.** A 50-year-old woman presents with episodic pallor and cyanosis of her fingers when exposed to cold. Examination reveals sclerodactyly and digital ulcers. What vascular sign would you expect on examination?  
+A. Hyperdynamic pulses  
+B. Absent dorsalis pedis pulse  
+C. Capillary dropout on nailfold exam  
+D. Bounding radial pulse  
+**Answer:** C  
+
+**432.** A 36-year-old man presents with swelling of the right knee and left ankle following dysentery. On examination, he has keratoderma blennorrhagicum on his soles. Which additional sign is expected?  
+A. Oral ulcers  
+B. Erythema nodosum  
+C. Urethritis  
+D. Malar rash  
+**Answer:** C  
+
+**433.** A 45-year-old woman presents with bilateral knee swelling and crepitus. Examination shows bony enlargement of DIP joints and no synovial warmth. Which test best distinguishes osteoarthritis from RA?  
+A. Morning stiffness <30 min  
+B. Positive anti-CCP antibody  
+C. Raised ESR  
+D. Symmetrical joint swelling  
+**Answer:** A  
+
+**434.** A 30-year-old woman presents with pain and swelling of the small joints of the hands for 3 months. Examination reveals symmetrical tenderness of MCP and PIP joints, but no deformities. The squeeze test of the MCP joints is positive. What is the most likely diagnosis?  
+A. Early rheumatoid arthritis  
+B. Osteoarthritis  
+C. Psoriatic arthritis  
+D. Fibromyalgia  
+**Answer:** A  
+
+**435.** A 42-year-old man presents with acute pain and redness over the right first MTP joint. Examination shows a swollen, erythematous, warm joint with tenderness preventing passive movement. What bedside sign differentiates gout from cellulitis?  
+A. Pain on joint movement  
+B. Erythema and warmth  
+C. Systemic fever  
+D. Elevated CRP  
+**Answer:** A  
+
+**436.** Which symptom is most commonly associated with gastritis?  
+A. Diarrhea  
+B. Nausea and vomiting  
+C. Jaundice  
+D. Hematuria  
+**Answer:** B  
+
+**437.** What is the primary treatment for peptic ulcers?  
+A. Antacids only  
+B. Antibiotics and proton pump inhibitors  
+C. Surgery  
+D. Corticosteroids  
+**Answer:** B  
+
+**438.** Chronic enteritis is often characterized by which of the following symptoms?  
+A. Hematemesis  
+B. Abdominal pain and diarrhea  
+C. Jaundice  
+D. Hematuria  
+**Answer:** B  
+
+**439.** What is the mainstay of treatment for ulcerative colitis?  
+A. Surgical resection  
+B. Corticosteroids and aminosalicylates  
+C. Antibiotics  
+D. Dietary modifications only  
+**Answer:** B  
+
+**440.** Which of the following is NOT a typical symptom of chronic hepatitis?  
+A. Fatigue  
+B. Abdominal pain  
+C. Weight gain  
+D. Jaundice  
+**Answer:** C  
+
+**441.** What is the primary goal in managing cirrhosis of the liver?  
+A. Cure the underlying cause  
+B. Prevent complications  
+C. Improve liver function  
+D. All of the above  
+**Answer:** D  
+
+**442.** Which of the following is a common complication of chronic pancreatitis?  
+A. Insulin resistance  
+B. Hypoglycemia  
+C. Gallstones  
+D. Pancreatic cancer  
+**Answer:** D  
+
+**443.** What is the main treatment for chronic cholecystitis?  
+A. Antispasmodics  
+B. Surgical cholecystectomy  
+C. Dietary modifications only  
+D. Antibiotics  
+**Answer:** B  
+
+**444.** Gallstone disease primarily presents with which symptom?  
+A. Jaundice  
+B. Abdominal pain (biliary colic)  
+C. Hematuria  
+D. Fatigue  
+**Answer:** B  
+
+**445.** What is a common symptom of acute glomerulonephritis?  
+A. Proteinuria  
+B. Abdominal pain  
+C. Fever  
+D. Hematuria  
+**Answer:** D  
+
+**446.** Which treatment is generally indicated for chronic glomerulonephritis?  
+A. Corticosteroids  
+B. Dialysis  
+C. Antibiotics  
+D. None of the above  
+**Answer:** A  
+
+**447.** Chronic pyelonephritis is characterized by which of the following symptoms?  
+A. Fever and chills  
+B. Nausea and vomiting  
+C. Flank pain  
+D. All of the above  
+**Answer:** D  
+
+**448.** What is a key treatment for kidney amyloidosis?  
+A. Corticosteroids  
+B. Dialysis  
+C. Supportive care and treatment of the underlying disease  
+D. Antibiotics  
+**Answer:** C  
+
+**449.** Iron-deficiency anemia is characterized by which of the following findings?  
+A. Increased ferritin levels  
+B. Microcytic, hypochromic red blood cells  
+C. Normocytic red blood cells  
+D. Increased reticulocyte count  
+**Answer:** B  
+
+**450.** What is the most common cause of B12 deficiency anemia?  
+A. Chronic blood loss  
+B. Malabsorption syndromes  
+C. Iron deficiency  
+D. Hemolysis  
+**Answer:** B  
+
+**451.** Which type of anemia is characterized by the destruction of red blood cells?  
+A. Aplastic anemia  
+B. Hemolytic anemia  
+C. Iron-deficiency anemia  
+D. Sickle cell anemia  
+**Answer:** B  
+
+**452.** What is the first-line treatment for aplastic anemia?  
+A. Blood transfusion  
+B. Immunosuppressive therapy  
+C. Iron supplements  
+D. Antibiotics  
+**Answer:** B  
+
+**453.** Hemophilia is primarily caused by a deficiency in which of the following?  
+A. Platelets  
+B. Fibrinogen  
+C. Clotting factors (factor VIII or IX)  
+D. Vitamin K  
+**Answer:** C  
+
+**454.** What is a common symptom of idiopathic thrombocytopenic purpura (ITP)?  
+A. Jaundice  
+B. Fatigue  
+C. Easy bruising and petechiae  
+D. Hematuria  
+**Answer:** C  
+
+**455.** What is a common treatment for hemorrhagic diathesis?  
+A. Vitamin K supplementation  
+B. Platelet transfusions  
+C. Coagulation factor replacement  
+D. All of the above  
+**Answer:** D  
+
+**456.** Which laboratory test is most commonly used to diagnose hemophilia?  
+A. Complete blood count (CBC)  
+B. Prothrombin time (PT)  
+C. Activated partial thromboplastin time (aPTT)  
+D. D-dimer  
+**Answer:** C  
+
+**457.** A 56-year-old man presents with progressive stiffness and loss of range of motion in his shoulders and hips. On examination, there is no joint swelling or weakness, but he has difficulty lifting his arms above the head. ESR is 85 mm/hr. Which finding best supports polymyalgia rheumatica rather than polymyositis?  
+A. Tenderness over proximal muscles without weakness  
+B. Raised CK levels  
+C. Skin rash  
+D. Muscle biopsy showing inflammation  
+**Answer:** A  
+
+**458.** A 37-year-old woman presents with recurrent episodes of swelling and pain in multiple joints. Examination shows oral ulcers, genital ulcers, and a papulopustular rash. Pathergy test is positive. Which feature in joint examination differentiates Behçet’s disease from RA?  
+A. Erosive joint damage  
+B. Non-deforming, self-limiting arthritis  
+C. Ulnar deviation of fingers  
+D. Rheumatoid nodules  
+**Answer:** B  
+
+**459.** A 45-year-old woman presents with progressive fatigue and pallor. On examination, she has a smooth, beefy-red tongue and decreased vibration sense in the lower limbs. Which additional sign best supports the diagnosis?  
+A. Angular cheilitis  
+B. Kollonychia  
+C. Jaundice  
+D. Peripheral edema  
+**Answer:** A  
+
+**460.** A 62-year-old man presents with generalized weakness and weight loss. Physical exam reveals pallor and splenomegaly. Peripheral smear shows teardrop cells. What additional finding supports primary myelofibrosis?  
+A. Gum hypertrophy  
+B. Leukoerythroblastic blood picture  
+C. Target cells  
+D. Spherocytes  
+**Answer:** B  
+
+**461.** A 28-year-old woman presents with menorrhagia and easy bruising. On examination, there are multiple ecchymoses on her limbs. No hepatosplenomegaly. Platelet count is low, but other counts are normal. What is the most likely diagnosis?  
+A. Immune thrombocytopenic purpura (ITP)  
+B. Aplastic anemia  
+C. DIC  
+D. Thrombotic thrombocytopenic purpura  
+**Answer:** A  
+
+**462.** A 65-year-old man presents with fatigue and bone pain. On examination, there is pallor, bony tenderness, and mild hepatomegaly. What specific sign would support multiple myeloma?  
+A. Lymphadenopathy  
+B. Pathological fractures  
+C. Petechiae  
+D. Glossitis  
+**Answer:** B  
+
+**463.** A 23-year-old man presents with fever, pallor, and bleeding gums. On exam, he has purpura and mild splenomegaly. Peripheral smear shows blast cells. What physical sign is particularly associated with acute leukemia?  
+A. Gum hypertrophy  
+B. Clubbing  
+C. Jaundice  
+D. Petechiae only  
+**Answer:** A  
+
+**464.** A 30-year-old woman presents with pallor and spoon-shaped nails. What question during examination history best differentiates nutritional cause from chronic disease?  
+A. “Do you eat red meat regularly?”  
+B. “Have you had any infections?”  
+C. “Do you bruise easily?”  
+D. “Do you experience tingling?”  
+**Answer:** A  
+
+**465.** A 52-year-old man presents with splenomegaly and early satiety. There is no lymphadenopathy. Peripheral smear shows marked leukocytosis with myelocyte bulge. Which physical finding supports chronic myeloid leukemia (CML)?  
+A. Gum hypertrophy  
+B. Massive splenomegaly extending to pelvis  
+C. Lymph node enlargement  
+D. Jaundice  
+**Answer:** B  
+
+**466.** A 40-year-old woman presents with recurrent infections. On examination, there is pallor and oral ulcers, but no splenomegaly. CBC shows pancytopenia. What finding best differentiates aplastic anemia from leukemia?  
+A. Absence of organomegaly  
+B. Presence of gum hypertrophy  
+C. Petechiae  
+D. Fatigue  
+**Answer:** A  
+
+**467.** A 25-year-old man of Mediterranean descent presents with pallor and frontal bossing. On examination, there is hepatosplenomegaly and maxillary prominence. What is the most likely diagnosis?  
+A. Thalassemia major  
+B. Iron deficiency anemia  
+C. Sickle cell trait  
+D. Megaloblastic anemia  
+**Answer:** A  
+
+**468.** A 34-year-old woman presents with pallor and jaundice following a respiratory infection. On exam, mild splenomegaly and scleral icterus are present. Peripheral smear shows spherocytes. What is the likely diagnosis?  
+A. Autoimmune hemolytic anemia  
+B. Thalassemia  
+C. Aplastic anemia  
+D. Iron deficiency anemia  
+**Answer:** A  
+
+**469.** A 40-year-old man presents with bleeding gums and petechiae after taking antibiotics. Platelets are 25 ×10⁹/L, Hb and WBC are normal. What examination finding suggests immune rather than drug-induced thrombocytopenia?  
+A. Splenomegaly  
+B. Absence of hepatosplenomegaly  
+C. Purpura on legs  
+D. Oral ulcers  
+**Answer:** A  
+
+**470.** A 60-year-old man presents with generalized lymphadenopathy and splenomegaly. On examination, there are enlarged, rubbery, non-tender lymph nodes. Peripheral smear shows smudge cells. Diagnosis?  
+A. Chronic lymphocytic leukemia (CLL)  
+B. Hodgkin lymphoma  
+C. Acute lymphoblastic leukemia  
+D. CML  
+**Answer:** A  
+
+**471.** A 45-year-old man presents with fatigue and pallor. On exam, there is hepatomegaly and lymphadenopathy. Bone pain on percussion is noted. What does this sign suggest?  
+A. Marrow infiltration  
+B. Megaloblastic anemia  
+C. Aplastic anemia  
+D. Iron deficiency  
+**Answer:** A  
+
+**472.** A 70-year-old man with history of anemia presents with bone pain. On examination, skull is tender. What physical finding is consistent with plasma cell disorder?  
+A. Bone tenderness over sternum or skull  
+B. Sternal dullness to percussion  
+C. Cervical lymphadenopathy  
+D. Kollonychia  
+**Answer:** A  
+
+**473.** A 26-year-old woman presents with recurrent episodes of jaundice and dark urine during illness. On examination, she has pallor but no splenomegaly. What inherited disorder is likely?  
+A. G6PD deficiency  
+B. Sickle cell disease  
+C. Thalassemia  
+D. Hereditary spherocytosis  
+**Answer:** A  
+
+**474.** A 35-year-old man presents with weakness, pallor, and pica (craving ice). On examination, nails are spoon-shaped. What is the earliest clinical sign of iron deficiency anemia?  
+A. Pallor of conjunctiva  
+B. Glossitis  
+C. Fatigue  
+D. Angular stomatitis  
+**Answer:** A  
+
+**475.** A 22-year-old woman presents with heavy menstrual bleeding and mucosal petechiae. On examination, she has prolonged bleeding time but normal platelet count. Which inherited disorder should be suspected?  
+A. von Willebrand disease  
+B. Hemophilia A  
+C. DIC  
+D. Factor VII deficiency  
+**Answer:** A  
+
+**476.** A 5-year-old boy presents with recurrent gum bleeding and bruises. On exam, there is no splenomegaly. Family history of bleeding is positive. What is the most likely diagnosis?  
+A. Hemophilia A  
+B. von Willebrand disease  
+C. Leukemia  
+D. ITP  
+**Answer:** A  
+
+**477.** A 60-year-old man presents with anemia, mild jaundice, and splenomegaly. Peripheral smear shows spherocytes and reticulocytosis. Which clinical test can support diagnosis?  
+A. Positive osmotic fragility test  
+B. Coombs test  
+C. Schilling test  
+D. Serum ferritin  
+**Answer:** A  
+
+**478.** A 29-year-old man presents with leg ulcers and pallor. On examination, there is hepatosplenomegaly and mild scleral icterus. What genetic test confirms the suspected sickle cell disease?  
+A. Hemoglobin electrophoresis  
+B. Coombs test  
+C. Peripheral smear  
+D. Serum electrophoresis for proteins  
+**Answer:** A  
+
+**479.** A 42-year-old woman presents with recurrent infections. On examination, there is pallor but no lymphadenopathy or splenomegaly. CBC shows WBC 1,200/μL, neutrophils 5%. What additional examination finding is expected?  
+A. Oral ulcers  
+B. Hepatomegaly  
+C. Ecchymoses  
+D. Clubbing  
+**Answer:** A  
+
+**480.** A 65-year-old man presents with pruritus after hot baths, facial plethora, and splenomegaly. What examination finding supports polycythemia vera?  
+A. Conjunctival suffusion and ruddy complexion  
+B. Petechiae  
+C. Clubbing  
+D. Mucosal pallor  
+**Answer:** A  
+
+**481.** A 32-year-old woman presents with palpitations, anxiety, and heat intolerance. On examination, she has fine tremor, moist palms, and diffuse goiter with a bruit. What is the most likely diagnosis?  
+A. Toxic multinodular goiter  
+B. Subacute thyroiditis  
+C. Graves’ disease  
+D. Factitious thyrotoxicosis  
+**Answer:** C  
+
+**482.** A 70-year-old woman presents with fatigue, pallor, and tongue soreness. On exam, there is smooth beefy-red tongue and mild jaundice. Neurological exam reveals loss of vibration sense. Diagnosis?  
+A. Vitamin B12 deficiency  
+B. Iron deficiency anemia  
+C. Folate deficiency  
+D. Myelodysplasia  
+**Answer:** A  
+
+**483.** A 52-year-old man presents with massive splenomegaly and early satiety. On examination, there is left upper quadrant tenderness but no lymphadenopathy. Which chronic hematologic disorder typically presents this way?  
+A. Chronic myeloid leukemia  
+B. CLL  
+C. ITP  
+D. Aplastic anemia  
+**Answer:** A  
+
+**484.** A 45-year-old woman presents with fatigue, low-grade fever, and lymphadenopathy. On examination, there is generalized, painless, rubbery lymph node enlargement and night sweats. Diagnosis?  
+A. Hodgkin lymphoma  
+B. Non-Hodgkin lymphoma  
+C. CLL  
+D. AML  
+**Answer:** A  
+
+**485.** A 45-year-old woman presents with weight gain, facial puffiness, and fatigue. On examination, she has dry skin, slow reflex relaxation, and periorbital edema. Which finding most strongly suggests primary hypothyroidism rather than secondary?  
+A. Low T4  
+B. High TSH  
+C. Bradycardia  
+D. Delayed ankle reflexes  
+**Answer:** B  
+
+**486.** A 52-year-old man presents with central obesity, moon face, and proximal muscle weakness. Examination reveals wide purple striae and thin skin. What physical finding best distinguishes endogenous Cushing’s syndrome from exogenous steroid use?  
+A. Central obesity  
+B. Muscle wasting  
+C. Skin atrophy  
+D. Pigmentation of scars  
+**Answer:** D  
+
+**487.** A 36-year-old woman presents with amenorrhea, galactorrhea, and headache. Visual field testing reveals bitemporal hemianopia. Which physical finding supports pituitary macroadenoma?  
+A. Decreased body hair  
+B. Thyroid enlargement  
+C. Tachycardia  
+D. Kyphosis  
+**Answer:** A  
+
+**488.** A 60-year-old man presents with coarse facial features, enlarged hands, and joint pain. On examination, his handshake is strong and spade-like. What additional finding would you expect?  
+A. Loss of body hair  
+B. Reduced visual acuity  
+C. Tongue enlargement  
+D. Sunken eyes  
+**Answer:** C  
+
+**489.** A 28-year-old woman presents with recurrent palpitations and sweating. On examination, she has postural hypotension and mild tremor. Which test during the episode confirms the diagnosis?  
+A. Serum insulin  
+B. Plasma metanephrines  
+C. ECG  
+D. Serum cortisol  
+**Answer:** B  
+
+**490.** A 70-year-old woman presents with back pain and loss of height. Examination reveals kyphosis and tenderness over the thoracic spine. Which finding supports osteoporotic vertebral compression fracture?  
+A. Midline tenderness with preserved range of motion  
+B. Lateral tenderness and muscle spasm  
+C. Warmth and swelling  
+D. Bruising over spine  
+**Answer:** A  
+
+**491.** A 48-year-old man presents with fatigue, hyperpigmentation, and low blood pressure. On examination, he has darkened palmar creases. Which biochemical finding confirms Addison’s disease?  
+A. High cortisol, high ACTH  
+B. Low cortisol, high ACTH  
+C. Low cortisol, low ACTH  
+D. High cortisol, low ACTH  
+**Answer:** B  
+
+**492.** A 35-year-old woman presents with tremor, sweating, and confusion before meals. Symptoms improve with glucose intake. On examination, there are no signs of hyperthyroidism. Which clinical maneuver helps confirm insulinoma?  
+A. 72-hour fasting test  
+B. Glucagon suppression test  
+C. Dexamethasone test  
+D. Tilt-table test  
+**Answer:** A  
+
+**493.** A 40-year-old man presents with polyuria, polydipsia, and hypernatremia. On examination, his blood pressure is normal, and urine osmolality is low. Which bedside test helps distinguish central from nephrogenic diabetes insipidus?  
+A. Dexamethasone suppression  
+B. Water deprivation with desmopressin  
+C. ACTH stimulation  
+D. Glucose tolerance test  
+**Answer:** B  
+
+**494.** A 28-year-old man presents with muscle cramps and perioral numbness. Chvostek’s and Trousseau’s signs are positive. Which biochemical abnormality is expected?  
+A. High calcium  
+B. Low phosphate  
+C. Low calcium  
+D. High magnesium  
+**Answer:** C  
+
+**495.** A 65-year-old woman presents with weight loss, sweating, and atrial fibrillation. Examination reveals a nodular goiter without eye signs. What is the most likely diagnosis?  
+A. Graves’ disease  
+B. Toxic multinodular goiter  
+C. Subacute thyroiditis  
+D. Postpartum thyroiditis  
+**Answer:** B  
+
+**496.** A 55-year-old man presents with refractory hypertension and muscle weakness. Examination reveals proximal muscle wasting and mild facial rounding. Which lab test is diagnostic?  
+A. Plasma metanephrines  
+B. Plasma aldosterone–renin ratio  
+C. Serum calcium  
+D. 24-hour urine cortisol  
+**Answer:** B  
+
+**497.** A 40-year-old woman presents with galactorrhea and infertility. On examination, there are no visual field defects. Which drug most likely explains her findings?  
+A. Bromocriptine  
+B. Risperidone  
+C. L-thyroxine  
+D. Methimazole  
+**Answer:** B  
+
+**498.** A 60-year-old man with known diabetes presents with recurrent hypoglycemia despite insulin therapy. On examination, there is no hepatomegaly or weight loss. Which finding indicates insulin overdose?  
+A. Elevated C-peptide  
+B. Low C-peptide  
+C. Normal insulin levels  
+D. Ketone production  
+**Answer:** B  
+
+**499.** A 58-year-old man presents with weight loss, fatigue, and hyperpigmentation of gums. Blood pressure drops on standing. Which initial test confirms adrenal insufficiency?  
+A. Random cortisol  
+B. Morning cortisol and ACTH  
+C. Urinary metanephrines  
+D. 24-hour urinary cortisol  
+**Answer:** B  
+
+**500.** A 42-year-old woman presents with galactorrhea and amenorrhea. On examination, there is normal thyroid and no visual loss. Which drug treats her condition?  
+A. Octreotide  
+B. Cabergoline  
+C. Methimazole  
+D. Spironolactone  
+**Answer:** B  
+</textarea>
+
+<script>
+    // ===========================================
+    // APP LOGIC
+    // ===========================================
+    
+    let questions = [];
+    let currentIdx = 0;
+    let score = 0;
+    let userAnswers = []; 
+    let seconds = 0;
+    let timerInterval = null;
+
+    const els = {
+        q: document.getElementById('question'),
+        opts: document.getElementById('options'),
+        expBox: document.getElementById('explanation'),
+        expText: document.getElementById('expText'),
+        score: document.getElementById('scoreVal'),
+        qNum: document.getElementById('qNum'),
+        totalQ: document.getElementById('totalQ'),
+        timer: document.getElementById('timerDisplay'),
+        prevBtn: document.getElementById('prevBtn'),
+        nextBtn: document.getElementById('nextBtn')
+    };
+
+    function parseData() {
+        const rawData = document.getElementById('raw-data').value.trim();
+        // Split by "**1.**", "**2.**" etc
+        const questionBlocks = rawData.split(/\n\s*(?=\*\*?\d+\.?\**)/g);
+        
+        questionBlocks.forEach(block => {
+            if(!block.trim()) return;
+
+            // Extract question Text
+            // Regex matches: **1.** Question text...
+            const idMatch = block.match(/\*\*?(\d+)\.?\**\s+(.*)/);
+            if(!idMatch) return;
+            
+            const fullText = idMatch[2]; // Might contain options/answers if they are on same line (unlikely here but safe)
+            let questionText = fullText;
+            
+            let options = [];
+            let answerIndex = -1;
+            let answerChar = '';
+
+            // Extract Answer line
+            const ansMatch = block.match(/Answer:\**\s*([A-D])/i);
+            if(ansMatch) {
+                answerChar = ansMatch[1].toUpperCase();
+                // Map A->0, B->1...
+                answerIndex = answerChar.charCodeAt(0) - 65;
+            }
+
+            // Extract Options
+            const optRegex = /^([A-D])\.\s+(.*)/gm;
+            let match;
+            let foundOpts = {};
+            
+            // Re-scan block for options
+            while ((match = optRegex.exec(block)) !== null) {
+                // We store them by letter to ensure order
+                foundOpts[match[1]] = match[0]; // "A. Option Text"
+            }
+            
+            // Build simple array [OptA, OptB, OptC, OptD]
+            ['A', 'B', 'C', 'D'].forEach(letter => {
+                if(foundOpts[letter]) options.push(foundOpts[letter]);
+            });
+
+            // Clean question text (remove options and answer lines)
+            // Just take the first part before the first option
+            const firstOptIndex = block.search(/^[A-D]\./m);
+            if(firstOptIndex > -1) {
+                // Get text between ID match and first option
+                // We need to re-parse the block string carefully or just use split
+                // Simpler: Split by newline, take lines that aren't options or answer
+                const lines = block.split('\n');
+                let qLines = [];
+                for(let line of lines) {
+                    if(line.trim().match(/^\*\*?\d+\.?/)) {
+                        // Remove the **1.** part
+                        line = line.replace(/^\*\*?\d+\.?\**\s+/, '');
+                        qLines.push(line);
+                    } else if (!line.match(/^[A-D]\./) && !line.match(/^Answer/i)) {
+                        qLines.push(line);
+                    } else {
+                        break; // Stop at first option
+                    }
+                }
+                questionText = qLines.join(' ');
+            }
+
+            if(options.length > 0) {
+                questions.push({
+                    q: questionText,
+                    opts: options,
+                    a: answerIndex,
+                    exp: "Correct Answer: " + answerChar // No detailed exp in raw data, so we show the key
+                });
+            }
+        });
+    }
+
+    function init() {
+        parseData();
+        if(questions.length === 0) {
+            els.q.innerText = "Error: No questions found in data block.";
+            return;
+        }
+        userAnswers = new Array(questions.length).fill(null);
+        els.totalQ.innerText = questions.length;
+        loadQuestion();
+    }
+
+    function formatTime(sec) {
+        let m = Math.floor(sec / 60).toString().padStart(2, '0');
+        let s = (sec % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
+    }
+
+    function startStopwatch() {
+        clearInterval(timerInterval);
+        seconds = 0;
+        els.timer.innerText = "00:00";
+        els.timer.className = "timer-box timer-safe";
+
+        timerInterval = setInterval(() => {
+            seconds++;
+            els.timer.innerText = formatTime(seconds);
+            if (seconds > 45) { 
+                els.timer.className = "timer-box timer-danger";
+            }
+        }, 1000);
+    }
+
+    function stopTimer() { clearInterval(timerInterval); }
+
+    function loadQuestion() {
+        stopTimer();
+        
+        // Bounds check
+        if (currentIdx < 0) currentIdx = 0;
+        if (currentIdx >= questions.length) currentIdx = questions.length - 1;
+
+        const q = questions[currentIdx];
+        
+        // Update UI
+        els.q.innerText = (currentIdx + 1) + ". " + q.q;
+        els.qNum.innerText = currentIdx + 1;
+        els.expBox.style.display = 'none';
+        els.prevBtn.disabled = (currentIdx === 0);
+
+        // Render Options
+        els.opts.innerHTML = '';
+        q.opts.forEach((optText, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = optText;
+            btn.onclick = () => checkAnswer(i);
+            els.opts.appendChild(btn);
+        });
+
+        // Check History
+        if (userAnswers[currentIdx] !== null) {
+            revealState(userAnswers[currentIdx]);
+            els.timer.innerText = "--:--"; 
+            els.timer.className = "timer-box timer-safe";
+        } else {
+            startStopwatch();
+        }
+    }
+
+    function checkAnswer(idx) {
+        stopTimer();
+        userAnswers[currentIdx] = idx;
+        
+        if (idx === questions[currentIdx].a) {
+            score++;
+            els.score.innerText = score;
+        }
+        revealState(idx);
+    }
+
+    function revealState(idx) {
+        const q = questions[currentIdx];
+        const buttons = els.opts.children;
+        
+        for (let i = 0; i < buttons.length; i++) {
+            buttons[i].disabled = true; // Lock buttons
+            
+            // Color Logic
+            if (i === q.a) buttons[i].classList.add('correct');
+            if (i === idx && i !== q.a) buttons[i].classList.add('wrong');
+        }
+        
+        els.expText.innerText = q.exp;
+        els.expBox.style.display = 'block';
+    }
+
+    function nextQuestion() { 
+        currentIdx++; 
+        loadQuestion(); 
+    }
+    
+    function prevQuestion() { 
+        if (currentIdx > 0) { 
+            currentIdx--; 
+            loadQuestion(); 
+        } 
+    }
+    
+    function jumpToQ() {
+        const val = parseInt(document.getElementById('jumpInput').value);
+        if (val >= 1 && val <= questions.length) {
+            currentIdx = val - 1;
+            loadQuestion();
+            document.getElementById('jumpInput').value = '';
+        }
+    }
+
+    // Start App
+    init();
+</script>
+</body>
+</html>
+```
